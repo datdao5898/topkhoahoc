@@ -1,15 +1,17 @@
 ﻿# Làm video dọc cho thuật ngữ của ngày rồi đăng Reel lên Facebook Page TopKhoaHoc.
 # daily-term.ps1 (8:30) gọi script này sau khi đăng bài; lỗi ở đây không ảnh hưởng bài trên web hay bài Facebook.
-# Reel được lên lịch trên Facebook lúc 20:00 hôm nay (-At), Facebook tự đăng nên máy không cần bật buổi tối.
-# Đã quá giờ đó (cách dưới 20 phút) thì đăng ngay.
+# Từ 2026-12-01 Reel đăng ngay khi dựng xong (theo yêu cầu anh David). Muốn hẹn giờ thì thêm -At 20:00:
+# Facebook tự đăng đúng giờ; đã quá giờ đó (cách dưới 20 phút) thì đăng ngay.
 #   powershell -ExecutionPolicy Bypass -File scripts\daily-video.ps1                    → thuật ngữ hôm nay
-#   powershell -ExecutionPolicy Bypass -File scripts\daily-video.ps1 -Slug aura         → thuật ngữ bất kỳ, lên lịch tối nay
+#   powershell -ExecutionPolicy Bypass -File scripts\daily-video.ps1 -Slug aura         → thuật ngữ bất kỳ, đăng ngay
+#   powershell -ExecutionPolicy Bypass -File scripts\daily-video.ps1 -Slug aura -At 20:00   → hẹn đăng 20:00 hôm nay
 #   powershell -ExecutionPolicy Bypass -File scripts\daily-video.ps1 -NoPost            → chỉ dựng video, không đăng
 #   powershell -ExecutionPolicy Bypass -File scripts\daily-video.ps1 -Date 2026-10-20 -DryRun   → làm video, không đăng
-# Các bước: Claude viết storyboard (scripts/daily-video-prompt.md) → video/stick.py (người que + giọng VieNeu "Hải Đăng" + dựng cảnh)
+# Các bước: Claude viết storyboard (scripts/daily-video-prompt.md) → video/vox.py (kiểu Vox: ảnh thật cắt dán, Claude chọn ảnh,
+#           giọng VieNeu "Hải Đăng", dựng cảnh; kiểu người que cũ video/stick.py chỉ chạy tay)
 #           → HyperFrames check + render → scripts/facebook-video.mjs (đăng Reel, ghi logs/facebook-videos.json).
 # Nếu video.mp4 đã dựng sẵn thì dùng luôn; muốn dựng lại thì xoá video.mp4 đó.
-param([string]$Date, [string]$Slug, [string]$At = "20:00", [switch]$DryRun, [switch]$NoPost)
+param([string]$Date, [string]$Slug, [string]$At = "", [switch]$DryRun, [switch]$NoPost)
 
 $Repo = Split-Path -Parent $PSScriptRoot
 Set-Location $Repo
@@ -78,13 +80,14 @@ if (-not $DryRun -and (Test-Path (Join-Path $out "video.mp4"))) {
         --permission-mode acceptEdits --allowedTools Read Write Glob Grep 2>&1 | ForEach-Object { Log "  [claude] $_" }
     }
     if (-not (Test-Path $board)) { continue }
-    Log "Dựng video người que (giọng đọc + cảnh)..."
-    # Kiểu ảnh cũ vẫn chạy tay được: video/photo.py. Lần thử cuối thêm --lenient (câu hook hơi dài vẫn cho qua).
+    Log "Dựng video kiểu Vox (ảnh + giọng đọc + cảnh)..."
+    # Kiểu người que (video/stick.py) và ảnh toàn khung (video/photo.py) vẫn chạy tay được.
+    # Lần thử cuối thêm --lenient (câu hook hơi dài, ảnh chưa thật hợp vẫn cho qua).
     $extra = if ($try -ge 2) { @("--lenient") } else { @() }
-    $lines = & $VenvPython -X utf8 video/stick.py $board $out @extra 2>&1 | ForEach-Object { "$_" } | Where-Object { $_ -notmatch "warn" }
+    $lines = & $VenvPython -X utf8 video/vox.py $board $out --pick @extra 2>&1 | ForEach-Object { "$_" } | Where-Object { $_ -notmatch "warn" }
     $lines | ForEach-Object { Log "  $_" }
     if ($LASTEXITCODE -eq 0) { break }
-    if ($LASTEXITCODE -ne 2) { Fail "video/stick.py lỗi" }
+    if ($LASTEXITCODE -ne 2) { Fail "video/vox.py lỗi" }
     $note = " Lan truoc file bi loi: " + (($lines | Where-Object { $_ -match "LỖI" }) -join " ") + ". Sua lai cho dung."
     Remove-Item $board -ErrorAction SilentlyContinue
   }
@@ -105,8 +108,11 @@ if ($DryRun) {
   exit 0
 }
 # Giờ đăng tính theo giờ Việt Nam của hôm chạy script (không phải ngày của thuật ngữ).
-$when = [DateTime]::ParseExact("$($now.ToString('yyyy-MM-dd')) $At", "yyyy-MM-dd HH:mm", $null)
-$schedule = if ($when -gt $now.AddMinutes(20)) { " --schedule $($when.ToString('yyyy-MM-ddTHH:mm:ss'))+07:00" } else { "" }
+$schedule = ""
+if ($At) {
+  $when = [DateTime]::ParseExact("$($now.ToString('yyyy-MM-dd')) $At", "yyyy-MM-dd HH:mm", $null)
+  if ($when -gt $now.AddMinutes(20)) { $schedule = " --schedule $($when.ToString('yyyy-MM-ddTHH:mm:ss'))+07:00" }
+}
 if ((Run "node scripts/facebook-video.mjs `"$out`"$schedule") -ne 0) {
   Fail "Chưa đăng được video. Chạy lại: node scripts/facebook-video.mjs `"$out`"$schedule"
 }

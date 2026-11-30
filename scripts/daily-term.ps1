@@ -54,7 +54,7 @@ function PostFacebook {
   MakeVideo
 }
 
-# Làm video dọc cho thuật ngữ và lên lịch Reel 20:00 trên Facebook (scripts/daily-video.ps1, tiến trình riêng, tự ghi log).
+# Làm video dọc (kiểu Vox) cho thuật ngữ rồi đăng Reel ngay lên Facebook (scripts/daily-video.ps1, tiến trình riêng, tự ghi log).
 function MakeVideo {
   $videoArgs = @("-ExecutionPolicy", "Bypass", "-File", (Join-Path $PSScriptRoot "daily-video.ps1"), "-Date", $today)
   if ($DryRun) { $videoArgs += "-DryRun" }
