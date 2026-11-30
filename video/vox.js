@@ -299,9 +299,7 @@ window.VOX = (function () {
       stamp(g, "MỖI NGÀY\nMỘT THUẬT NGỮ", 290, 560, t0 + 1.3, "#c22a17");
     };
 
-    // ---------- giấy nhám sống (đổi vị trí vân giấy 12 lần/giây) ----------
-    const grain = document.getElementById("grain");
-    for (let t = 0, k = 0; t < END; t += 1 / 12, k++) tl.set(grain, { backgroundPosition: `${(k * 137) % 400}px ${(k * 251) % 400}px` }, t);
+    // Vân giấy đứng yên: cho vân nhảy từng khung thì file mp4 nặng gấp ~25 lần (nhiễu toàn khung khó nén).
 
     // ---------- dựng ----------
     spec.cards.forEach((c, i) => header("h" + i, c, c.t0, c.t1, c.hook));
