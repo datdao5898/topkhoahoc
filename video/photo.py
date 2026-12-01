@@ -305,7 +305,8 @@ def get(url, dst, tries=5):
             if k == tries - 1 or not (e.code == 429 or e.code >= 500):
                 raise
             ra = e.headers.get("Retry-After", "")
-            wait = min(int(ra), 120) if ra.isdigit() else 5 * 2 ** k
+            # Retry-After: 0 (Commons hay trả vậy) thì vẫn phải chờ, không thì 5 lần thử dồn trong một giây
+            wait = min(max(int(ra) if ra.isdigit() else 0, 5 * 2 ** k), 120)
             print(f"  (tải ảnh lỗi {e.code}, chờ {wait}s rồi thử lại)", flush=True)
             time.sleep(wait)
 
