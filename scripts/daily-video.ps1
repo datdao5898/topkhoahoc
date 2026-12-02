@@ -83,7 +83,9 @@ if (-not $DryRun -and (Test-Path (Join-Path $out "video.mp4"))) {
     Log "Dựng video kiểu Vox (ảnh + giọng đọc + cảnh)..."
     # Kiểu người que (video/stick.py) và ảnh toàn khung (video/photo.py) vẫn chạy tay được.
     # Lần thử cuối thêm --lenient (câu hook hơi dài, ảnh chưa thật hợp vẫn cho qua).
-    $extra = if ($try -ge 2) { @("--lenient") } else { @() }
+    # Gán mảng rõ ràng: "if" trả về 1 phần tử sẽ bị PowerShell bóc thành chuỗi, splat chuỗi thì tách từng ký tự (- - l e n...).
+    [string[]]$extra = @()
+    if ($try -ge 2) { $extra = @("--lenient") }
     $lines = & $VenvPython -X utf8 video/vox.py $board $out --pick @extra 2>&1 | ForEach-Object { "$_" } | Where-Object { $_ -notmatch "warn" }
     $lines | ForEach-Object { Log "  $_" }
     if ($LASTEXITCODE -eq 0) { break }
