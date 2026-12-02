@@ -1,11 +1,13 @@
-# Dựng video thuật ngữ kiểu "Vox" (mặc định từ 2026-12-01): giấy nhám, ảnh thật đen trắng cắt dán có băng keo,
+# Dựng video thuật ngữ kiểu "Vox" (mặc định từ 2026-12-01): giấy nhám, hình cắt dán có băng keo,
 # mẩu báo / mục từ điển với dải highlight vàng quét qua, timeline, con số chạy, khoanh đỏ, mũi tên vẽ tay.
 # Thẻ chữ phía trên, giọng VieNeu "Hải Đăng", phụ đề hộp đen chữ đang đọc tô vàng. Định dạng storyboard: scripts/daily-video-prompt.md.
 # Phần vẽ nằm ở video/vox.js (chèn nguyên vào compositions/vox.html); file này kiểm tra storyboard, tải + chọn ảnh,
 # tạo giọng, tính thời gian từng cảnh và ráp project HyperFrames.
 #   <venv>/Scripts/python -X utf8 video/vox.py logs/video/2026-12-01-x.json C:/Users/datda/Videos/topkhoahoc/2026-12-01-x [--pick] [--no-voice] [--lenient]
-# --pick: Claude xem ảnh ứng viên rồi chọn (job hằng ngày luôn bật). Lỗi storyboard → exit 2 (daily-video.ps1 cho Claude viết lại).
-import json, math, pathlib, shutil, subprocess, sys
+# Hình: từ 2026-12-02 mỗi mục trong "photos" là một hình vẽ SVG viết thẳng trong storyboard (không tìm ảnh nữa).
+# Mục ghi từ khoá tiếng Anh thì vẫn tìm ảnh thật như cũ (chạy tay).
+# --pick: Claude xem ảnh ứng viên rồi chọn (chỉ cho mục từ khoá). Lỗi storyboard → exit 2 (daily-video.ps1 cho Claude viết lại).
+import json, math, pathlib, re, shutil, subprocess, sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -18,6 +20,8 @@ r, esc, fail = M.r, M.esc, M.fail
 W, H = 1080, 1920
 HOOK_HOLD, HOOK_WORDS = ST.HOOK_HOLD, ST.HOOK_WORDS
 TYPES = ["photo", "clip", "word", "quote", "stat", "timeline", "versus", "chat", "search", "list"]
+SVG_MAX = 9000  # ký tự mỗi hình vẽ
+SVG_BAD = re.compile(r"<\s*(script|image|foreignObject|iframe|use)\b|\bon[a-z]+\s*=|(?:href|src)\s*=\s*[\"'](?!#)|url\(\s*[\"']?(?!#)", re.I)
 PHOTO_PX = 1400  # ảnh tải về cắt vuông 1400×1400, khung nào cũng cắt tiếp được (object-fit: cover)
 
 
@@ -123,6 +127,37 @@ def check_scene(where, sc, photos):
                 check_mark(where, text, it.get("mark"))
 
 
+def is_svg(q):
+    return isinstance(q, str) and q.lstrip().lower().startswith("<svg")
+
+
+def check_svg(pid, q):
+    q = q.strip()
+    if len(q) > SVG_MAX:
+        fail(f"hình {pid}: SVG dài quá {SVG_MAX} ký tự, vẽ gọn lại")
+    if not q.endswith("</svg>"):
+        fail(f"hình {pid}: SVG phải kết thúc bằng </svg>")
+    if not re.search(r"viewBox\s*=", q[:300]):
+        fail(f"hình {pid}: thẻ <svg> cần viewBox, vd viewBox='0 0 600 600'")
+    m = SVG_BAD.search(q)
+    if m:
+        fail(f"hình {pid}: SVG không được có '{m.group(0)}' (không script, ảnh ngoài, link ngoài; gradient/filter thì dùng url(#id))")
+    if len(re.findall(r"<\s*[a-zA-Z]", q)) < 6:
+        fail(f"hình {pid}: SVG sơ sài quá, vẽ thêm chi tiết cho nhận ra chủ thể")
+
+
+def write_svgs(sb, out):
+    folder = out / "assets" / "photos"
+    folder.mkdir(parents=True, exist_ok=True)
+    for pid, q in sb["photos"].items():
+        if is_svg(q):
+            q = q.strip()
+            if "xmlns=" not in q[:300]:  # <img> chỉ hiện SVG có xmlns
+                q = q.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"', 1)
+            (folder / f"{pid}.svg").write_text(q, encoding="utf-8")
+            (folder / f"{pid}.jpg").unlink(missing_ok=True)
+
+
 def load(path):
     sb = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
     for key in ("term", "slug", "caption", "photos", "scenes"):
@@ -130,8 +165,11 @@ def load(path):
             fail(f"thiếu '{key}'")
     photos, scenes = sb["photos"], sb["scenes"]
     if not isinstance(photos, dict) or not 3 <= len(photos) <= 10:
-        fail("'photos' phải là object 3–10 ảnh, dạng {\"p1\": [\"english words\", \"từ khoá dự phòng\"]}")
+        fail("'photos' phải là object 3–10 hình, dạng {\"p1\": \"<svg viewBox='0 0 600 600'>…</svg>\"}")
     for pid, q in photos.items():
+        if is_svg(q):
+            check_svg(pid, q)
+            continue
         if not (isinstance(q, str) and q.strip()) and not (isinstance(q, list) and q and all(isinstance(x, str) and x.strip() for x in q)):
             fail(f"ảnh {pid}: từ khoá phải là chuỗi hoặc danh sách chuỗi tiếng Anh")
     if not 5 <= len(scenes) <= 9:
@@ -196,7 +234,7 @@ def load(path):
     if missing:
         fail(f"ảnh khai báo mà không dùng: {', '.join(sorted(missing))}")
     if len(used) < 4:
-        fail(f"video Vox cần ảnh thật ở ít nhất 4 chỗ (mới có {len(used)}): thêm 'photo' vào clip, stat, quote, versus, timeline, list…")
+        fail(f"video Vox cần hình ở ít nhất 4 chỗ (mới có {len(used)}): thêm 'photo' vào clip, stat, quote, versus, timeline, list…")
     if len(set(types)) < 5:
         fail(f"cần ít nhất 5 loại cảnh khác nhau (mới có: {', '.join(sorted(set(types)))})")
     plain = sum(1 for t in types if t == "photo")
@@ -277,6 +315,8 @@ def fetch_photos(sb, out, pick=False):
     save = lambda: cred_file.write_text(json.dumps(list(known.values()), ensure_ascii=False, indent=1), encoding="utf-8")  # noqa: E731
     todo = {}
     for pid, q in sb["photos"].items():
+        if is_svg(q):
+            continue
         dst = folder / f"{pid}.jpg"
         if dst.exists() and pid in known and known[pid].get("query") != q:
             dst.unlink()
@@ -373,6 +413,7 @@ CSS = f"""
     .ph.dim {{ box-shadow: none; }}
     .ph.dim .fr {{ opacity: .28; }}
     .im {{ position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.22) brightness(1.04); }}
+    .im.svg {{ object-fit: cover; filter: none; background: #f6f1e3; }}
     .ht {{ position: absolute; inset: 0; mix-blend-mode: multiply; background-color: rgba(236,214,170,.28);
       background-image: radial-gradient(rgba(0,0,0,.30) 1.1px, transparent 1.7px); background-size: 6px 6px; }}
     .tape {{ position: absolute; width: 150px; height: 46px; background: rgba(240,230,196,.82); box-shadow: 0 1px 3px rgba(0,0,0,.15); z-index: 2; }}
@@ -467,8 +508,10 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     M.scaffold(out, out.name)
     (out / "storyboard.json").write_text(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"), encoding="utf-8")
-    print("Tải ảnh…", flush=True)
-    fetch_photos(sb, out, pick="--pick" in sys.argv)
+    write_svgs(sb, out)
+    if not all(is_svg(q) for q in sb["photos"].values()):
+        print("Tải ảnh…", flush=True)
+        fetch_photos(sb, out, pick="--pick" in sys.argv)
     timing = out / ".vo" / "timing.json"
     beats = [(si, b) for si, sc in enumerate(sb["scenes"]) for b in sc["beats"]]
     if "--no-voice" in sys.argv and timing.exists():
@@ -489,7 +532,9 @@ def main():
     visuals, cards, sfx = ST.plan(sb, total)
     for c in cards:
         if c.get("big"):  # Playfair Black rộng hơn Anton: tính lại cỡ chữ cho vừa 910px
-            c["size"] = min(200, int(900 / max(1, 0.62 * len(c["title"]))))
+            # chữ hoa Playfair Black rộng ~0.7 cỡ chữ (SLOPAGANDA từng bị cụt khi tính 0.62 cho mọi chữ)
+            em = sum(0.78 if ch.isupper() or ch.isdigit() else 0.58 if ch.isalpha() else 0.36 for ch in c["title"])
+            c["size"] = min(200, int(900 / max(1, em)))
         else:
             c["size"] = int(c["size"] * 0.96)
         if c.get("kicker") == "Mỗi ngày một thuật ngữ":
@@ -499,7 +544,8 @@ def main():
         for pid in photos_of(v["scene"]):
             if pid not in used:
                 used.append(pid)
-    spec = {"total": total, "visuals": visuals, "cards": cards, "photos": used, "seed": len(sb["slug"])}
+    files = {pid: f"assets/photos/{pid}." + ("svg" if is_svg(q) else "jpg") for pid, q in sb["photos"].items()}
+    spec = {"total": total, "visuals": visuals, "cards": cards, "photos": used, "files": files, "seed": len(sb["slug"])}
     comp = out / "compositions"
     comp.mkdir(exist_ok=True)
     for old in comp.glob("*.html"):

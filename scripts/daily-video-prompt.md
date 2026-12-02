@@ -1,7 +1,7 @@
 # Viết storyboard video cho thuật ngữ (kiểu Vox)
 
 Bạn viết kịch bản cho một video dọc 55–80 giây giải thích một thuật ngữ, đăng Facebook Reels / TikTok / YouTube Shorts.
-Giọng đọc là giọng nam (VieNeu-TTS "Hải Đăng"). Video dựng **kiểu Vox** (từ 2026-12-01): nền giấy nhám, ảnh thật in đen trắng cắt dán có băng keo, mẩu báo và mục từ điển có dải highlight vàng quét qua chữ quan trọng, timeline, con số chạy, khoanh đỏ, mũi tên vẽ tay. Phía trên có thẻ chữ, phía dưới có phụ đề. Máy đọc từng câu `say`, tự tìm ảnh thật theo từ khoá bạn ghi, rồi dựng cảnh theo từng câu, nên bạn chỉ cần viết **một file JSON** đúng định dạng dưới đây, không làm gì khác.
+Giọng đọc là giọng nam (VieNeu-TTS "Hải Đăng"). Video dựng **kiểu Vox** (từ 2026-12-01): nền giấy nhám, hình minh hoạ vẽ bằng SVG cắt dán có băng keo, mẩu báo và mục từ điển có dải highlight vàng quét qua chữ quan trọng, timeline, con số chạy, khoanh đỏ, mũi tên vẽ tay. Phía trên có thẻ chữ, phía dưới có phụ đề. Máy đọc từng câu `say`, lấy các hình SVG bạn vẽ trong `photos`, rồi dựng cảnh theo từng câu, nên bạn chỉ cần viết **một file JSON** đúng định dạng dưới đây, không làm gì khác.
 
 (Kiểu người que cũ: `scripts/daily-video-prompt-stick.md` + `video/stick.py`, chỉ chạy tay.)
 
@@ -27,7 +27,7 @@ Người xem quyết định ở lại hay lướt qua trong 3 giây đầu, ph�
 
 - **Câu đọc:** tối đa 12 chữ, đọc xong trong 3 giây (máy đo, dài hơn sẽ bắt viết lại). Nói thẳng vào tình huống hoặc thắc mắc của người xem, chưa cần nói tên thuật ngữ.
 - **Thẻ chữ:** bắt buộc có `title`, hiện ngay từ khung hình đầu. Tắt tiếng chỉ đọc thẻ này vẫn phải thấy tò mò, nên viết thành một ý trọn vẹn, không chỉ là nhãn chủ đề.
-- **Cảnh:** ảnh thật hoặc khung chat/tìm kiếm cho thấy đúng khoảnh khắc trong câu hook, nhìn là hiểu ngay (`photo` với `circle` khoanh vào chủ thể và `label` ngắn, hoặc `chat`, `search`). Không dùng ảnh ẩn dụ phải nghĩ mới ra.
+- **Cảnh:** hình vẽ hoặc khung chat/tìm kiếm cho thấy đúng khoảnh khắc trong câu hook, nhìn là hiểu ngay (`photo` với `circle` khoanh vào chủ thể và `label` ngắn, hoặc `chat`, `search`). Không dùng hình ẩn dụ phải nghĩ mới ra.
 
 Chọn câu hook hợp với thuật ngữ:
 
@@ -71,22 +71,29 @@ Quy tắc:
   "term": "Tên thuật ngữ như trong file",
   "slug": "slug-file",
   "caption": "Mô tả bài Facebook: 1–3 câu, có 1 emoji, gợi tò mò. Không chèn link, không hashtag (máy tự thêm).",
-  "photos": { "p1": ["english keywords", "từ khoá dự phòng"], "p2": ["..."] },
+  "photos": { "p1": "<svg viewBox='0 0 600 600'>…</svg>", "p2": "<svg …>…</svg>" },
   "scenes": [ { "beats": [ { "say": "...", "card": { "...": "..." }, "scene": { "type": "...", "...": "..." } } ] }, { "outro": true, "beats": [ { "say": "..." } ] } ]
 }
 ```
 
-- **5–8 cảnh**, mỗi cảnh 1–4 beat. Cảnh cuối là `{"outro": true}` với **đúng 1 beat** chỉ có `say` (và `cap` nếu cần). Máy tự dựng cảnh cuối: ba ảnh đã dùng xếp thành hàng, dòng topkhoahoc.online, con dấu "Mỗi ngày một thuật ngữ", thẻ tên thuật ngữ.
+- **5–8 cảnh**, mỗi cảnh 1–4 beat. Cảnh cuối là `{"outro": true}` với **đúng 1 beat** chỉ có `say` (và `cap` nếu cần). Máy tự dựng cảnh cuối: ba hình đầu tiên xếp thành hàng, dòng topkhoahoc.online, con dấu "Mỗi ngày một thuật ngữ", thẻ tên thuật ngữ.
 - Mỗi `beat` có `say` (bắt buộc), `cap` (tuỳ chọn), `card` (tuỳ chọn), `scene` (tuỳ chọn).
 - **Beat đầu của mỗi cảnh phải có `scene`.** Beat sau có `scene` thì đổi sang cảnh mới; không có thì giữ cảnh cũ. Nên đổi cảnh ở **hầu hết các beat** (khoảng 3–5 giây một lần).
 - **Đa dạng:** cả video dùng ít nhất **5 loại `type`** khác nhau; `photo` không quá 45% số cảnh.
 
-### Ảnh (`photos`)
+### Hình vẽ (`photos`): tự vẽ bằng SVG
 
-- Khai báo **3–8 ảnh** (`p1`, `p2`…), mỗi ảnh là danh sách 1–2 cụm **từ khoá tiếng Anh** cụ thể, tả đúng thứ nhìn thấy trong ảnh: người nào, đang làm gì, biểu cảm gì ("teenager staring blankly at camera", "office worker exhausted at desk at night"). Tránh từ trừu tượng ("concept", "trend", "psychology") và tên riêng.
-- Ảnh được tìm trên kho ảnh miễn phí rồi in đen trắng, nên chọn cảnh có **người hoặc vật rõ ràng ở giữa khung**.
-- Mỗi ảnh khai báo phải được dùng ít nhất một lần; cả video phải có ảnh thật ở **ít nhất 4 chỗ** (`photo`, hoặc trường `photo` trong `clip`, `word`, `quote`, `stat`, `versus`, `timeline`, `list`). Một ảnh có thể dùng lại (ví dụ ở `versus`).
-- Máy cho Claude xem ảnh ứng viên; không ảnh nào hợp thì storyboard bị trả về để đổi từ khoá.
+Không tìm ảnh trên mạng. Mỗi hình là **một chuỗi SVG bạn tự vẽ**, viết thẳng vào JSON (thuộc tính dùng nháy đơn `'` để khỏi phải escape).
+
+- Khai báo **4–7 hình** (`p1`, `p2`…). Mỗi hình khai báo phải được dùng ít nhất một lần; cả video có hình ở **ít nhất 4 chỗ** (`photo`, hoặc trường `photo` trong `clip`, `word`, `quote`, `stat`, `versus`, `timeline`, `list`). Một hình có thể dùng lại.
+- Mỗi hình vẽ **một chủ thể cụ thể, nhận ra ngay**, đúng thứ câu đọc đang nói: bàn tay cầm điện thoại, cái loa, chồng báo, khuôn mặt nhăn nhó, màn hình đầy bình luận giống nhau, đồng hồ, ví tiền rỗng… Không vẽ khái niệm trừu tượng.
+- **Phong cách tranh in tạp chí** (hợp với nền giấy): nét mực đen `#16130f` dày (`stroke-width` 6–12, `stroke-linecap='round'`, `stroke-linejoin='round'`), mảng phẳng; màu chỉ dùng **giấy `#f6f1e3`, xám `#cfc6b4` / `#8a7f6c`, đen `#16130f`, đỏ `#d9321e`, vàng `#ffd23f`**, đỏ và vàng chỉ để nhấn một chi tiết. Có thể thêm đổ bóng xám lệch 8–12px, vài nét gạch chéo/chấm để có chất in. Không gradient màu mè, không giống clipart.
+- Người: vẽ đơn giản kiểu tranh minh hoạ (đầu tròn/oval, tóc là một mảng, mắt chấm, lông mày và miệng thể hiện cảm xúc rõ), hoặc chỉ vẽ phần cần thấy (bàn tay, khuôn mặt cận cảnh).
+- Thẻ mở: `<svg viewBox='0 0 600 600'>`. Phần tử đầu tiên là nền phủ kín: `<rect width='600' height='600' fill='#f6f1e3'/>` (có thể thêm hoạ tiết nhẹ). Hình dùng trong `clip` bị cắt thành dải ngang, nên vẽ khổ ngang `viewBox='0 0 1200 380'`.
+- Hình bị cắt theo khung (vuông, đứng hoặc ngang) và zoom chậm 14%: **đặt chủ thể ở giữa**, chừa lề ~12% bốn phía.
+- Hạn chế chữ trong hình (font hệ thống, không đẹp). Nếu cần thì chỉ số hoặc 1–2 từ ngắn, `font-family='Arial'`, `font-weight='bold'`.
+- Mỗi hình tối đa ~9.000 ký tự, ít nhất 6 phần tử. Được dùng `path`, `rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon`, `g`, `text`, `defs`, `pattern`, `clipPath`, `transform`. **Không** dùng `script`, `image`, `use`, `foreignObject`, link hay ảnh ngoài; `url(...)` chỉ trỏ tới `#id` trong cùng hình.
+- Vẽ cẩn thận, tính toạ độ cho khớp (tay nối với thân, điện thoại nằm trong bàn tay…). Hình đẹp, rõ quan trọng hơn hình nhiều chi tiết.
 
 ### Thẻ chữ (`card`)
 
@@ -130,10 +137,10 @@ Gợi ý mạch: hook (`photo` có `circle` / `chat` / `search`) → gọi tên 
   "slug": "gen-z-stare",
   "caption": "Hỏi một câu, nhận lại vài giây im lặng nhìn chằm chằm? 😐 Kiểu nhìn này có tên hẳn hoi, còn từng làm cả TikTok cãi nhau nữa.",
   "photos": {
-    "p1": ["woman serious face looking at camera", "girl expressionless portrait"],
-    "p2": ["teenager staring at camera serious face", "young man blank expression portrait"],
-    "p3": ["smartphone social media scrolling", "person scrolling phone"],
-    "p4": ["older man talking frustrated", "middle aged man arguing"]
+    "p1": "<svg viewBox='0 0 600 600'><rect width='600' height='600' fill='#f6f1e3'/><ellipse cx='312' cy='322' rx='170' ry='200' fill='#cfc6b4'/><ellipse cx='300' cy='310' rx='170' ry='200' fill='#f6f1e3' stroke='#16130f' stroke-width='10'/><path d='M138 250 Q160 100 300 100 Q440 100 462 250 Q400 170 300 175 Q200 170 138 250 Z' fill='#16130f'/><circle cx='240' cy='300' r='14' fill='#16130f'/><circle cx='360' cy='300' r='14' fill='#16130f'/><line x1='210' y1='262' x2='268' y2='262' stroke='#16130f' stroke-width='10' stroke-linecap='round'/><line x1='332' y1='262' x2='390' y2='262' stroke='#16130f' stroke-width='10' stroke-linecap='round'/><line x1='255' y1='415' x2='345' y2='415' stroke='#16130f' stroke-width='10' stroke-linecap='round'/><path d='M300 320 L290 370 L312 370' fill='none' stroke='#16130f' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/></svg>",
+    "p2": "<svg viewBox='0 0 600 600'>… khuôn mặt cận cảnh, mắt nhìn thẳng, miệng mím …</svg>",
+    "p3": "<svg viewBox='0 0 600 600'>… bàn tay cầm điện thoại, màn hình có ô video và trái tim đỏ …</svg>",
+    "p4": "<svg viewBox='0 0 600 600'>… người đàn ông trung niên cau mày, tay chống hông …</svg>"
   },
   "scenes": [
     {"beats": [
@@ -173,6 +180,6 @@ Gợi ý mạch: hook (`photo` có `circle` / `chat` / `search`) → gọi tên 
 }
 ```
 
-(Ví dụ đã rút gọn còn 5 cảnh; bài thật cần 5–8 cảnh, 170–230 chữ, ít nhất 5 loại `type`, ảnh thật ở ít nhất 4 chỗ và một cú "Nhưng khoan…".)
+(Ví dụ đã rút gọn còn 5 cảnh; bài thật cần 5–8 cảnh, 170–230 chữ, ít nhất 5 loại `type`, hình vẽ ở ít nhất 4 chỗ; ở đây p2–p4 viết tắt, bài thật phải vẽ đầy đủ như p1 và một cú "Nhưng khoan…".)
 
 Ghi file JSON vào đúng đường dẫn được nêu trong lệnh (UTF-8, JSON hợp lệ), rồi dừng.

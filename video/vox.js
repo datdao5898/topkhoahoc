@@ -37,11 +37,13 @@ window.VOX = (function () {
       const els = scope.querySelectorAll(".mk");
       if (els.length) tl.fromTo(els, { backgroundSize: "0% 100%" }, { backgroundSize: "100% 100%", duration: d || 0.6, ease: "power2.inOut", stagger: 0.25 }, t);
     }
+    const src = (pid) => (spec.files || {})[pid] || `assets/photos/${pid}.jpg`;
+    const isSvg = (pid) => src(pid).endsWith(".svg");
     function photo(parent, pid, w, h, o) {
       o = o || {};
       const c = div("ph" + (o.plain ? " plain" : ""), parent, "", { left: o.x + "px", top: o.y + "px", width: w + "px", height: h + "px", transform: `rotate(${o.rot ?? tilt()}deg)` });
       const img = document.createElement("img");
-      img.src = `assets/photos/${pid}.jpg`; img.className = "im"; img.alt = "";
+      img.src = src(pid); img.className = "im" + (isSvg(pid) ? " svg" : ""); img.alt = "";
       const fr = div("fr", c);
       fr.appendChild(img);
       div("ht", fr);
@@ -169,7 +171,7 @@ window.VOX = (function () {
       for (let k = 25; k >= 0; k--) pts.push(`${k * 4}% ${(98.7 + rnd() * 1.3).toFixed(2)}%`);
       const cin = div("cin", c, "", { clipPath: `polygon(${pts.join(",")})` });
       cin.innerHTML = `<div class="src"><b></b>${esc((sc.source || "GHI CHÉP").toUpperCase())}</div>` +
-        (sc.photo ? `<div class="cimg"><img class="im" src="assets/photos/${sc.photo}.jpg" alt=""><div class="ht"></div></div>` : "") +
+        (sc.photo ? `<div class="cimg"><img class="im${isSvg(sc.photo) ? " svg" : ""}" src="${src(sc.photo)}" alt=""><div class="ht"></div></div>` : "") +
         (sc.head ? `<div class="chd">${esc(sc.head)}</div>` : "") + `<div class="cb">${marked(sc.text, sc.mark)}</div>`;
       enter(c, t0, "up");
       tl.fromTo(c, { scale: 1 }, { scale: 1.05, duration: Math.max(0.5, t1 - t0), ease: "none" }, t0 + 0.45);
