@@ -42,19 +42,9 @@ function TermsForToday {
     Where-Object { -not (Select-String -Path $_.FullName -Pattern "^bonus:\s*true" -Quiet) }
 }
 
-# Đăng thuật ngữ lên Facebook Page TopKhoaHoc qua tool đăng bài chung (VN Web Studio/automation-post-articles).
-# Script tự chờ Vercel deploy xong và không đăng trùng. Lỗi ở bước này chỉ báo, bài trên web vẫn giữ.
-function PostFacebook {
-  if ($DryRun) { Run "node scripts/facebook-post.mjs $today --dry-run" | Out-Null; return }
-  Log "Đăng Facebook..."
-  if ((Run "node scripts/facebook-post.mjs $today") -ne 0) {
-    Log "LỖI: chưa đăng được Facebook. Chạy lại: node scripts/facebook-post.mjs $today"
-    msg $env:USERNAME "TopKhoaHoc: bài đã lên web nhưng chưa đăng được Facebook. Xem log: $Log" 2>$null
-  }
-  MakeVideo
-}
-
-# Làm video dọc (kiểu Vox) cho thuật ngữ rồi đăng Reel ngay lên Facebook (scripts/daily-video.ps1, tiến trình riêng, tự ghi log).
+# Làm video dọc (kiểu Vox) cho thuật ngữ rồi đăng Reel ngay lên Facebook, caption có link bài (scripts/daily-video.ps1, tiến trình riêng, tự ghi log).
+# Từ 2026-12-08 chỉ đăng Reel kèm link, không đăng bài viết riêng nữa (theo yêu cầu anh David).
+# Muốn đăng bài viết tay cho một ngày: node scripts/facebook-post.mjs YYYY-MM-DD
 function MakeVideo {
   $videoArgs = @("-ExecutionPolicy", "Bypass", "-File", (Join-Path $PSScriptRoot "daily-video.ps1"), "-Date", $today)
   if ($DryRun) { $videoArgs += "-DryRun" }
@@ -64,7 +54,7 @@ function MakeVideo {
 $existing = TermsForToday
 if ($existing) {
   Log "Đã có bài cho hôm nay ($($existing.Name -join ', ')), bỏ qua bước viết bài."
-  PostFacebook
+  MakeVideo
   exit 0
 }
 
@@ -99,7 +89,7 @@ if ((Run "npm run build") -ne 0) {
 
 if ($DryRun) {
   Log "DryRun: build OK, bỏ qua commit/push. File: $($new.FullName -join ', ')"
-  PostFacebook
+  MakeVideo
   exit 0
 }
 
@@ -112,4 +102,4 @@ if ((Run "git commit -q -F `"$msgFile`"") -ne 0) { Fail "git commit thất bại
 if ((Run "git push origin main") -ne 0) { Fail "git push thất bại" }
 
 Log "Đã đăng: $names. Vercel sẽ deploy trong vài phút."
-PostFacebook
+MakeVideo

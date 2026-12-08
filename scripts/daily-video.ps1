@@ -1,5 +1,6 @@
 ﻿# Làm video dọc cho thuật ngữ của ngày rồi đăng Reel lên Facebook Page TopKhoaHoc.
-# daily-term.ps1 (8:30) gọi script này sau khi đăng bài; lỗi ở đây không ảnh hưởng bài trên web hay bài Facebook.
+# daily-term.ps1 (8:30) gọi script này sau khi đăng bài lên web; lỗi ở đây không ảnh hưởng bài trên web.
+# Từ 2026-12-08 đây là bài Facebook duy nhất mỗi ngày (Reel, caption có link bài).
 # Từ 2026-12-01 Reel đăng ngay khi dựng xong (theo yêu cầu anh David). Muốn hẹn giờ thì thêm -At 20:00:
 # Facebook tự đăng đúng giờ; đã quá giờ đó (cách dưới 20 phút) thì đăng ngay.
 #   powershell -ExecutionPolicy Bypass -File scripts\daily-video.ps1                    → thuật ngữ hôm nay

@@ -8,8 +8,9 @@ Từ điển thuật ngữ trending (Next.js, nội dung Markdown trong `content
 
 1. Viết thuật ngữ, theo hướng dẫn trong `scripts/daily-term-prompt.md`.
 2. Build, commit rồi push. Vercel tự deploy lên https://topkhoahoc.online.
-3. Đăng lên Facebook Page **"Mỗi ngày một thuật ngữ trending"** (id 1477354225450684) bằng `scripts/facebook-post.mjs`.
-4. Làm video dọc cho thuật ngữ rồi **đăng Reel ngay** khi dựng xong (từ 2026-12-01, không hẹn 20:00 nữa), bằng `scripts/daily-video.ps1` (xem `video/README.md`). Lỗi ở bước này không ảnh hưởng 3 bước trên.
+3. Làm video dọc cho thuật ngữ rồi **đăng Reel ngay** khi dựng xong lên Facebook Page **"Mỗi ngày một thuật ngữ trending"** (id 1477354225450684), caption có link bài, bằng `scripts/daily-video.ps1` (xem `video/README.md`). Lỗi ở bước này không ảnh hưởng 2 bước trên.
+
+Từ 2026-12-08 (theo yêu cầu anh David) Facebook **chỉ đăng Reel kèm link**, không đăng bài viết riêng (`scripts/facebook-post.mjs`) nữa; script đó chỉ còn chạy tay.
 
 Mỗi lần push bài mới vào `content/terms/`, GitHub Action `.github/workflows/indexnow.yml` tự chờ Vercel deploy rồi báo IndexNow (`scripts/indexnow.mjs`). Bước này nằm ngoài script trên, nên cả bài bonus và bài viết tay đều được báo.
 
