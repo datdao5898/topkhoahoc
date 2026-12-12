@@ -130,9 +130,11 @@ window.VOX = (function () {
     function header(id, c, t0, t1, hook) {
       const d = div("hd", txt); d.id = id;
       const lines = String(c.title || "").split("\n");
+      // chữ hoa hai dấu (Ố, Ấ, Ể…) cao hơn khung dòng: chừa thêm chỗ phía trên
+      const tl_ = (s) => "tl" + (/[ẤẦẨẪẮẰẲẴẾỀỂỄỐỒỔỖ]/.test(String(s).normalize("NFC")) ? " hi" : "");
       let title;
-      if (c.big) title = `<div class="t big" style="font-size:${c.size}px"><div class="tl"><div class="tli"><span class="mk">${esc(c.title)}</span></div></div></div>`;
-      else title = `<div class="t" style="font-size:${c.size}px">${lines.map((l, i) => `<div class="tl"><div class="tli">${i === lines.length - 1 && lines.length > 1 ? `<span class="mk">${esc(l)}</span>` : esc(l)}</div></div>`).join("")}</div>`;
+      if (c.big) title = `<div class="t big" style="font-size:${c.size}px"><div class="${tl_(c.title)}"><div class="tli"><span class="mk">${esc(c.title)}</span></div></div></div>`;
+      else title = `<div class="t" style="font-size:${c.size}px">${lines.map((l, i) => `<div class="${tl_(l)}"><div class="tli">${i === lines.length - 1 && lines.length > 1 ? `<span class="mk">${esc(l)}</span>` : esc(l)}</div></div>`).join("")}</div>`;
       d.innerHTML = (c.kicker ? `<div class="k"><i></i>${esc(c.kicker.toUpperCase())}</div>` : "") + title + (c.sub ? `<div class="s">${esc(c.sub)}</div>` : "") +
         (c.subs || []).map((x, i) => `<div class="s2">${esc(x.text)}</div>`).join("");
       if (hook) {
@@ -141,7 +143,7 @@ window.VOX = (function () {
       } else {
         tl.set(d, { opacity: 1 }, t0);
         if (c.kicker) tl.fromTo(d.querySelector(".k"), { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, t0);
-        tl.fromTo(d.querySelectorAll(".tli"), { yPercent: 110 }, { yPercent: 0, duration: 0.55, ease: "power4.out", stagger: 0.08 }, t0 + 0.05);
+        tl.fromTo(d.querySelectorAll(".tli"), { yPercent: 135 }, { yPercent: 0, duration: 0.55, ease: "power4.out", stagger: 0.08 }, t0 + 0.05);
         sweep(d, t0 + (c.big ? 0.45 : 0.5), c.big ? 0.5 : 0.45);
         if (c.sub) tl.fromTo(d.querySelector(".s"), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, t0 + 0.35);
       }

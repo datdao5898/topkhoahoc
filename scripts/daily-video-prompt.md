@@ -13,8 +13,8 @@ Giọng đọc là giọng nam (VieNeu-TTS "Hải Đăng"). Video dựng **kiể
 
 ## Văn phong
 
-- Tiếng Việt, **trẻ trung, tếu, gần gũi**: "nha", "đó", "luôn", "kìa", "á", câu ngắn, có nhịp. Như kể cho bạn nghe chứ không đọc bài giảng. Kiểu Vox là **giải thích có lớp lang**: tình huống → gọi tên → nguồn gốc → vì sao → "Nhưng khoan…" → điều nên nhớ.
-- Mở bằng một câu hook (xem phần "Câu hook mở đầu") và một tình huống người xem nhận ra ngay, chưa nói tên thuật ngữ. Gọi tên ở cảnh 2.
+- Tiếng Việt, **trẻ trung, tếu, gần gũi**: "nha", "đó", "luôn", "kìa", "á", câu ngắn, có nhịp. Như kể cho bạn nghe chứ không đọc bài giảng. Kiểu Vox là **giải thích có lớp lang**: hook gọi tên → tình huống → nghĩa → nguồn gốc → vì sao → "Nhưng khoan…" → điều nên nhớ.
+- Mở bằng câu hook cố định có tên thuật ngữ (xem phần "Câu hook mở đầu"), rồi một tình huống người xem nhận ra ngay. Giải nghĩa ở cảnh 2.
 - Kết bằng một câu nhẹ nhàng, có ý nghĩa, không giáo điều.
 - Tổng cộng khoảng **170–230 chữ** trong các `say` (video 55–80 giây; dưới 160 chữ là quá ngắn). Mỗi `say` là **một câu** (tối đa ~25 chữ).
 - Trong `say`, viết số bằng chữ để máy đọc đúng ("năm một chín bảy tám", "hơn hai mươi lăm nghìn"); khi đó thêm `cap` là câu hiển thị phụ đề có số ("Năm 1978, …"). Từ tiếng Anh giữ nguyên (máy đọc được). Từ tiếng Pháp, Nhật, Hàn… thì viết phiên âm tiếng Việt trong `say` ("đề gia vu") và giữ chữ gốc trong `cap` ("déjà vu").
@@ -23,44 +23,33 @@ Giọng đọc là giọng nam (VieNeu-TTS "Hải Đăng"). Video dựng **kiể
 
 ## Câu hook mở đầu
 
-Người xem quyết định ở lại hay lướt qua trong 3 giây đầu, phần lớn đang tắt tiếng. **Beat đầu tiên phải là hook**, và 3 giây đầu phải đủ cả ba thứ:
+**Beat đầu tiên của mọi video là câu cố định này** (từ 2026-12-13), chỉ thay tên thuật ngữ, không thêm bớt chữ nào khác:
 
-- **Câu đọc:** tối đa 12 chữ, đọc xong trong 3 giây (máy đo, dài hơn sẽ bắt viết lại). Nói thẳng vào tình huống hoặc thắc mắc của người xem, chưa cần nói tên thuật ngữ.
-- **Thẻ chữ:** bắt buộc có `title`, hiện ngay từ khung hình đầu. Tắt tiếng chỉ đọc thẻ này vẫn phải thấy tò mò, nên viết thành một ý trọn vẹn, không chỉ là nhãn chủ đề.
-- **Cảnh:** hình vẽ hoặc khung chat/tìm kiếm cho thấy đúng khoảnh khắc trong câu hook, nhìn là hiểu ngay (`photo` với `circle` khoanh vào chủ thể và `label` ngắn, hoặc `chat`, `search`). Không dùng hình ẩn dụ phải nghĩ mới ra.
+> Mỗi ngày một thuật ngữ trending, từ hôm nay: [tên thuật ngữ]
 
-Chọn câu hook hợp với thuật ngữ:
+Câu thì giống nhau mỗi ngày, nên **hình là thứ giữ người xem lại**: nhìn vào phải bật ra câu hỏi "ủa, cái này liên quan gì tới chữ kia?".
 
-- **Hành vi, tâm lý, chuyện đời thường:** mở bằng khoảnh khắc người xem nhận ra mình (khung 1, 2, 3, 8).
-- **Từ lóng, trend đang hot:** mở bằng sự tò mò về chữ đang thấy khắp nơi hoặc cách hiểu sai (khung 5, 10, 11).
-- **Nguồn gốc bất ngờ (khung 13, 14):** chỉ dùng khi chi tiết đó tự nó gây bất ngờ và người xem hiểu ngay. Nếu cần giải thích mới thấy hay thì đưa tình huống đời thường lên trước.
+- **`say`:** đúng câu trên. Tên tiếng Pháp, Nhật, Hàn… thì viết phiên âm trong `say` và ghi tên gốc trong `cap` (cũng đủ cả câu).
+- **`card`:** chỉ có `title`, dạng `"Từ hôm nay:\nTÊN THUẬT NGỮ"` (tên dài thì chia 2 dòng; vẫn không vừa thì bỏ dòng "Từ hôm nay:"). Không ghi `kicker`: máy tự ghi dòng "Mỗi ngày một thuật ngữ trending". Không dùng `big`.
+- **`scene`:** bắt buộc là `photo`, có `circle: true` khoanh vào chi tiết lạ và `label` ngắn. Đây là hình quan trọng nhất video, vẽ kỹ nhất.
 
-Lấy chi tiết hấp dẫn nhất của kịch bản đưa lên câu đầu, đừng để dành cho câu sau. Sau hook, beat thứ hai và cảnh 2 phải trả lời điều vừa gợi ra, không câu kéo.
+Cách chọn hình gợi tò mò (chọn một, đổi cách mỗi ngày; xem hình mở đầu của 7 file mới nhất trong `logs/video/` để khỏi trùng):
 
-Chọn **một** khung dưới đây, thay phần trong ngoặc vuông bằng chi tiết thật của thuật ngữ. Khung chỉ là gợi ý, viết lại cho tự nhiên, xưng "bạn", giữ giọng trẻ trung:
+1. **Nghĩa đen đặt sai chỗ:** vẽ nghĩa đen của chữ trong một tình huống vô lý. Vd. "Lốp": chàng trai ôm bó hoa, người lồng trong chiếc lốp xe.
+2. **Khoảnh khắc dở dang:** ngay trước hoặc ngay sau khi chuyện xảy ra, người xem muốn biết tiếp. Vd. "Hiệu ứng bầy đàn": hàng người dài đứng trước cánh cửa đóng kín.
+3. **Chi tiết lạc lõng:** cảnh đời thường, có đúng một thứ sai sai. Vd. "Slopaganda": bức ảnh đăng báo có bàn tay sáu ngón.
+4. **Phản ứng trước, lý do sau:** khuôn mặt sốc, cười, đơ nhìn vào thứ chưa thấy rõ.
 
-1. Nếu bạn từng [tình huống], thì bạn gặp [hiện tượng] rồi đó.
-2. Đây có phải là bạn không: [tình huống quen thuộc]?
-3. Vì sao [chuyện khó chịu] cứ lặp lại, dù bạn đã [cách xử lý phổ biến]?
-4. [Đối tượng: dân văn phòng / Gen Z / người mới đi làm…] gặp chuyện này hoài mà ít ai gọi được tên.
-5. Nghe [thuật ngữ] tưởng là [hiểu lầm phổ biến], nhưng không phải đâu.
-6. Không phải [quan niệm phổ biến] lúc nào cũng đúng.
-7. Vấn đề không nằm ở [điều dễ bị đổ lỗi], mà ở chỗ này.
-8. Dấu hiệu cho thấy bạn đang [bị / làm] [hiện tượng] mà không biết.
-9. Điều gì xảy ra nếu [tình huống] cứ lặp đi lặp lại?
-10. Cả bảng tin đang nói [thuật ngữ], mà nó thật ra nghĩa là gì?
-11. Trước khi dùng chữ [thuật ngữ], bạn nên biết điều này.
-12. [Thuật ngữ A] với [thuật ngữ B] khác nhau chỗ nào? (chỉ khi file có nhắc thuật ngữ liên quan)
-13. Một [câu nói / vở kịch / bài hát…] từ [năm] mà giờ cả mạng xã hội đang dùng.
-14. Từ [nghĩa gốc bất ngờ] thành [nghĩa bây giờ]: chuyện của một chữ.
+- Hình phải dính thật tới nghĩa hoặc nguồn gốc trong file thuật ngữ, và phần sau của video phải giải thích được nó. Không giật gân cho có, không gợi điều video không trả lời.
+- `label` chọc thêm tò mò, **không giải nghĩa**: "Sao lại là cái lốp?", "Đếm ngón tay thử?". Nghĩa để dành cho cảnh 2.
+- Khung hook là khổ ngang (mất khoảng 11% trên và dưới của hình vuông) và vòng đỏ khoanh đúng giữa hình: đặt **chi tiết lạ ở giữa** (quanh x 300, y 280), đầu người và vật quan trọng nằm trong khoảng y 90–510.
+- Chủ thể to, rõ, một ý duy nhất, người tắt tiếng nhìn một giây là thấy điểm lạ.
 
-Quy tắc:
+Sau hook, dựng như bình thường:
 
-- **Đổi khung mỗi ngày.** Đọc 7 file mới nhất trong `logs/video/` (theo tên) và không dùng lại khung hay cách mở câu của các video đó.
-- Không dùng cụm “dính rồi”: đã lặp quá nhiều (máy sẽ bắt viết lại).
-- Cảnh 1 có ít nhất 2 beat: câu hook rồi tới tình huống.
-- Hook không được bịa: không số liệu, không "tôi đã thử", không hứa hẹn kết quả.
-- Không dùng hook kiểu bán hàng ("ưu đãi", "đặt ngay", "inbox").
+- Cảnh 1 có ít nhất 2 beat: câu hook, rồi tới tình huống đời thường người xem nhận ra ngay (xưng "bạn"), nối với hình vừa thấy. Câu tình huống đổi cách mở mỗi ngày, không dùng cụm "dính rồi".
+- Cảnh 2 trả lời ngay: thuật ngữ nghĩa là gì, và vì sao hình mở đầu lại như vậy. Không câu kéo.
+- Không bịa: không số liệu ngoài file, không "tôi đã thử", không hứa hẹn kết quả. Không câu kiểu bán hàng ("ưu đãi", "đặt ngay", "inbox").
 - Có thể kết video bằng một lời mời bình luận nhẹ ở beat cuối, ví dụ "Bạn từng gặp chưa, kể nghe với!". Không hứa sẽ làm video trả lời.
 
 ## Định dạng
@@ -101,13 +90,13 @@ Thẻ hiện ở nửa trên màn hình (chữ có chân kiểu tạp chí, dòn
 
 | Trường | Ý nghĩa |
 |---|---|
-| `kicker` | Dòng nhỏ chữ máy chữ màu đỏ phía trên (≤ 30 ký tự): "Thuật ngữ hôm nay", "Nguồn gốc", "Vì sao vậy?", "Nhưng khoan…", "Lưu ý" |
+| `kicker` | Dòng nhỏ chữ máy chữ màu đỏ phía trên (≤ 30 ký tự): "Nghĩa là gì?", "Nguồn gốc", "Vì sao vậy?", "Nhưng khoan…", "Lưu ý" |
 | `title` | Chữ to, **mỗi dòng ≤ 14 ký tự**, xuống dòng bằng `\n`, tối đa 3 dòng. Dòng cuối được tô highlight vàng (khi có từ 2 dòng) |
 | `sub` | Dòng phụ dưới tiêu đề (≤ 44 ký tự) |
-| `big` | `true`: tên thuật ngữ chữ đậm cỡ lớn + highlight. **Chỉ dùng cho thẻ gọi tên thuật ngữ** (cảnh 2), 1 dòng, ≤ 12 ký tự (tên dài thì bỏ `big`, viết `title` 2 dòng) |
+| `big` | `true`: tên thuật ngữ chữ đậm cỡ lớn + highlight. **Chỉ dùng cho thẻ giải nghĩa thuật ngữ** (cảnh 2), 1 dòng, ≤ 12 ký tự (tên dài thì bỏ `big`, viết `title` 2 dòng) |
 | `keep` | `{"sub": "...", "keep": true}`: không thay thẻ, chỉ thêm một dòng đỏ dưới thẻ đang hiện (≤ 40 ký tự; phải có thẻ khác trước nó trong cùng cảnh) |
 
-Thẻ gọi tên: `{"kicker": "Thuật ngữ hôm nay", "title": "TÊN IN HOA", "big": true}`, beat sau dùng `keep` để thêm nghĩa ngắn.
+Thẻ giải nghĩa: `{"kicker": "Nghĩa là gì?", "title": "TÊN IN HOA", "big": true}`, beat sau dùng `keep` để thêm nghĩa ngắn.
 
 ### Cảnh (`scene`)
 
@@ -115,18 +104,18 @@ Sân khấu nằm giữa thẻ chữ và phụ đề. `mark` ở nhiều loại 
 
 | `type` | Trường | Dùng khi |
 |---|---|---|
-| `photo` | `photo` (bắt buộc), `label` (nhãn dán vàng ≤ 22 ký tự, có mũi tên đỏ chỉ vào ảnh), `circle: true` (khoanh đỏ vào giữa ảnh) | Một khoảnh khắc, một con người, một nơi chốn. Hợp cho hook |
+| `photo` | `photo` (bắt buộc), `label` (nhãn dán vàng ≤ 22 ký tự, có mũi tên đỏ chỉ vào ảnh), `circle: true` (khoanh đỏ vào giữa ảnh) | Một khoảnh khắc, một con người, một nơi chốn. Bắt buộc cho hook |
 | `clip` | `text` (bắt buộc, ≤ 150 ký tự; ≤ 110 nếu có ảnh), `head` (tít ≤ 40), `source` (≤ 24), `mark`, `photo` | Mẩu báo xé: tóm tắt một sự kiện, nguồn gốc, một nhận định |
-| `word` | `word` (≤ 20), `pron` (phiên âm ≤ 28), `kind` (≤ 24: "danh từ", "cụm từ lóng"), `def` (≤ 110), `mark`, `photo` | Mục từ điển: gọi tên + định nghĩa (cảnh 2) |
+| `word` | `word` (≤ 20), `pron` (phiên âm ≤ 28), `kind` (≤ 24: "danh từ", "cụm từ lóng"), `def` (≤ 110), `mark`, `photo` | Mục từ điển: tên + định nghĩa (cảnh 2) |
 | `quote` | `text` (≤ 110; ≤ 90 nếu có ảnh), `by` (≤ 30), `mark`, `photo` | Một câu nói / quan điểm tiêu biểu (ghi rõ là ý của ai theo file, không bịa trích dẫn) |
 | `stat` | `value` (≤ 9 ký tự: "38", "25.000+", "70%", "1978"), `label` (≤ 44), `mark`, `photo` (làm nền mờ) | Một con số có trong file thuật ngữ (số chạy tăng dần) |
 | `timeline` | `items`: 2–4 mốc `{"year": "≤ 9", "label": "≤ 34 (≤ 24 nếu có ảnh)", "mark": "...", "photo": "pX"}` | Nguồn gốc, các mốc lan truyền. Mốc hiện lần lượt theo câu đọc |
 | `versus` | `left` / `right`: `{"label": "≤ 16", "photo": "pX"}` hoặc `{"label": "...", "big": "chữ to ≤ 12"}` khi không có ảnh; `win`: `"left"` / `"right"` (tuỳ chọn: tick xanh bên thắng, gạch đỏ bên thua) | So sánh hai phía, đúng/sai, hai thế hệ |
-| `chat` | `name` (≤ 20), `msgs`: 2–4 tin `{"text": "≤ 50", "me": true/false}` | Khung chat trên điện thoại, tin hiện lần lượt (me = bên phải, nền vàng). Hợp cho hook |
+| `chat` | `name` (≤ 20), `msgs`: 2–4 tin `{"text": "≤ 50", "me": true/false}` | Khung chat trên điện thoại, tin hiện lần lượt (me = bên phải, nền vàng). Hợp cho beat tình huống ngay sau hook |
 | `search` | `query` (≤ 28), `results`: 1–3 dòng (≤ 50), `mark` (đoạn trong dòng đầu) | Ô tìm kiếm gõ từng chữ rồi hiện kết quả: "ai cũng đang tìm", cách hiểu sai, câu hỏi phổ biến |
 | `list` | `items`: 2–4 `{"text": "≤ 30 (≤ 22 nếu có ảnh)", "mark": "...", "photo": "pX"}` | Dấu hiệu, lý do, các bước: thẻ ghi chú đánh số hiện lần lượt |
 
-Gợi ý mạch: hook (`photo` có `circle` / `chat` / `search`) → gọi tên (`word`, thẻ `big`) → nguồn gốc (`timeline`, `clip`, `stat`) → vì sao / ví dụ (`list`, `versus`, `quote`, `photo`) → "Nhưng khoan…" đảo chiều (`search`, `clip`, `versus`) → lưu ý (`photo` có `label`, `list`) → `outro`.
+Gợi ý mạch: hook (`photo` có `circle` + `label`) → tình huống (`chat`, `photo`) → giải nghĩa (`word`, thẻ `big`) → nguồn gốc (`timeline`, `clip`, `stat`) → vì sao / ví dụ (`list`, `versus`, `quote`, `photo`) → "Nhưng khoan…" đảo chiều (`search`, `clip`, `versus`) → lưu ý (`photo` có `label`, `list`) → `outro`.
 
 ## Ví dụ (rút gọn)
 
@@ -144,16 +133,16 @@ Gợi ý mạch: hook (`photo` có `circle` / `chat` / `search`) → gọi tên 
   },
   "scenes": [
     {"beats": [
-      {"say": "Hỏi một câu, mà chỉ nhận lại ánh nhìn trống rỗng?",
-       "card": {"kicker": "Bạn gặp chưa?", "title": "Hỏi một câu,\nchỉ được nhìn"},
-       "scene": {"type": "photo", "photo": "p1", "label": "…5 giây im lặng", "circle": true}},
+      {"say": "Mỗi ngày một thuật ngữ trending, từ hôm nay: Gen Z stare",
+       "card": {"title": "Từ hôm nay:\nGEN Z STARE"},
+       "scene": {"type": "photo", "photo": "p1", "label": "Sao nhìn dữ vậy?", "circle": true}},
       {"say": "Bạn hỏi còn size M không, em nhân viên không dạ, không gật, chỉ nhìn bạn năm giây.",
        "cap": "Bạn hỏi còn size M không, em nhân viên không dạ, không gật, chỉ nhìn bạn 5 giây.",
        "scene": {"type": "chat", "name": "Nhóm bạn thân", "msgs": [{"text": "Hỏi còn size M không mà em ấy nhìn tui 5 giây 😶", "me": true}, {"text": "Gen Z stare đó bà ơi 😂"}]}}
     ]},
     {"beats": [
-      {"say": "Ánh nhìn đó có tên hẳn hoi: Gen Z stare.",
-       "card": {"kicker": "Thuật ngữ hôm nay", "title": "GEN Z STARE", "big": true},
+      {"say": "Đó, ánh nhìn đơ ra thay cho lời chào, chính là Gen Z stare.",
+       "card": {"kicker": "Nghĩa là gì?", "title": "GEN Z STARE", "big": true},
        "scene": {"type": "word", "word": "Gen Z stare", "pron": "/dʒɛn ziː stɛər/", "kind": "cụm từ lóng", "def": "Ánh nhìn trống rỗng, im lặng, không biểu cảm, thay cho lời chào hay câu xã giao.", "mark": "im lặng, không biểu cảm", "photo": "p2"}},
       {"say": "Nhìn thẳng, mặt không cảm xúc, chẳng nói gì, thay cho câu chào.",
        "card": {"sub": "nhìn đơ · nhìn vô hồn", "keep": true}}

@@ -18,7 +18,10 @@ import stick as ST  # noqa: E402
 M.VOICE = "Hải Đăng"
 r, esc, fail = M.r, M.esc, M.fail
 W, H = 1080, 1920
-HOOK_HOLD, HOOK_WORDS = ST.HOOK_HOLD, ST.HOOK_WORDS
+# Hook cố định từ 2026-12-13 (theo yêu cầu anh David): "Mỗi ngày một thuật ngữ trending, từ hôm nay: <thuật ngữ>".
+HOOK_KICKER = "Mỗi ngày một thuật ngữ trending"
+HOOK_SAY = HOOK_KICKER + ", từ hôm nay:"
+HOOK_MAX = 5.0  # giây; tên thuật ngữ dài thì câu hook dài theo
 TYPES = ["photo", "clip", "word", "quote", "stat", "timeline", "versus", "chat", "search", "list"]
 SVG_MAX = 9000  # ký tự mỗi hình vẽ
 SVG_BAD = re.compile(r"<\s*(script|image|foreignObject|iframe|use)\b|\bon[a-z]+\s*=|(?:href|src)\s*=\s*[\"'](?!#)|url\(\s*[\"']?(?!#)", re.I)
@@ -180,13 +183,21 @@ def load(path):
     if len(opening) < 2:
         fail("cảnh 1 cần ít nhất 2 beat: câu hook rồi tới tình huống")
     hook = opening[0]
-    if len(str(hook.get("say", "")).split()) > HOOK_WORDS:
-        fail(f"câu hook tối đa {HOOK_WORDS} chữ: {hook.get('say')}")
-    if "dính rồi" in str(hook.get("say", "")).lower():
-        fail("câu hook không dùng cụm 'dính rồi' (đã lặp nhiều), viết cách khác")
+    said = " ".join(str(hook.get("say", "")).split())
+    if not said.lower().startswith(HOOK_SAY.lower()) or not said[len(HOOK_SAY):].strip():
+        hook["say"] = f"{HOOK_SAY} {sb['term']}"
+        hook.pop("cap", None)
+        print(f"  (câu mở đầu sai mẫu, đã thay bằng: {hook['say']})", flush=True)
     hc = hook.get("card") or {}
     if not hc.get("title") or hc.get("keep"):
         fail("beat đầu tiên phải có thẻ chữ với 'title' (không dùng keep), để người tắt tiếng vẫn đọc được hook")
+    hc.pop("kicker", None)  # dòng này máy tự ghi, xem cuối hàm
+    if "--lenient" not in sys.argv:
+        flat = lambda x: " ".join(str(x).lower().split())  # noqa: E731
+        if len(sb["term"]) <= 26 and flat(sb["term"]) not in flat(hc["title"]):
+            fail(f"thẻ chữ của hook phải ghi tên thuật ngữ, vd. \"Từ hôm nay:\\n{sb['term'].upper()}\"")
+        if (hook.get("scene") or {}).get("type") != "photo":
+            fail("cảnh của hook phải là 'photo': một hình vẽ gợi tò mò về thuật ngữ")
     types, used = [], []
     for i, sc in enumerate(scenes, 1):
         beats = sc.get("beats") or []
@@ -240,6 +251,7 @@ def load(path):
     plain = sum(1 for t in types if t == "photo")
     if len(types) >= 6 and plain > len(types) * 0.45:
         fail(f"quá nhiều cảnh 'photo' ({plain}/{len(types)}): dùng thêm clip, word, stat, timeline, list…")
+    hc["kicker"] = HOOK_KICKER
     return sb
 
 
@@ -402,7 +414,7 @@ CSS = f"""
     .hd .t {{ margin-top: 10px; font-family: PF; font-weight: 800; line-height: 1.08; letter-spacing: -0.01em; }}
     .hd .t.big {{ font-weight: 900; }}
     .hd .t .mk {{ background-image: linear-gradient(180deg, transparent 50%, #ffd23f 50%, #ffd23f 90%, transparent 90%); }}
-    .hd .tl {{ overflow: hidden; padding-bottom: .08em; }}
+    .hd .tl {{ overflow: hidden; padding: .24em 0 .08em; margin-top: -.24em; }} .hd .tl.hi {{ margin-top: -.06em; }}
     .hd .tli {{ display: block; white-space: nowrap; }}
     .hd .s {{ margin-top: 14px; font-family: BVP; font-weight: 500; font-size: 42px; line-height: 1.25; color: #4a443b; }}
     .hd .s2 {{ margin-top: 8px; font-family: BVP; font-weight: 800; font-size: 42px; line-height: 1.25; color: #b0220f; opacity: 0; }}
@@ -524,9 +536,9 @@ def main():
         beats, speech_end = M.voice(sb, out, lead=0)
         timing.write_text(json.dumps({"beats": [[b["_start"], b["_dur"]] for _, b in beats], "end": speech_end}), encoding="utf-8")
     hook_dur = beats[0][1]["_dur"]
-    if hook_dur > HOOK_HOLD:
+    if hook_dur > HOOK_MAX:
         if "--lenient" not in sys.argv:
-            fail(f"câu hook đọc mất {r(hook_dur)} giây, phải dưới {HOOK_HOLD} giây. Viết ngắn lại: {beats[0][1]['say']}")
+            fail(f"câu hook đọc mất {r(hook_dur)} giây, phải dưới {HOOK_MAX} giây. Rút gọn tên thuật ngữ trong câu: {beats[0][1]['say']}")
         print(f"  (câu hook đọc mất {r(hook_dur)} giây, hơi dài)", flush=True)
     total = round(speech_end + M.END_HOLD + 0.5, 2)
     visuals, cards, sfx = ST.plan(sb, total)
