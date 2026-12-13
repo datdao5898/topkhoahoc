@@ -127,8 +127,24 @@ window.VOX = (function () {
     }
 
     // ---------- thẻ chữ phía trên ----------
+    // thẻ chữ của cảnh hook: tên thuật ngữ chữ Anton to hết bề ngang, nảy lên lúc giọng đọc tới tên
+    function hookHeader(d, c, t1) {
+      d.className = "hd hk " + c.color;
+      let rows = String(c.title).split("\n"), pre = "";
+      if (rows.length > 1 && /^từ hôm nay/i.test(rows[0].trim())) pre = rows.shift().trim();
+      rows = rows.map((x) => x.toUpperCase());
+      d.innerHTML = `<div class="k">${esc(c.kicker.toUpperCase())}</div>` + (pre ? `<div class="pre">${esc(pre)}</div>` : "") + `<div class="tm">${rows.map(esc).join("<br>")}</div>`;
+      const em = Math.max(...rows.map((x) => [...x].reduce((a, ch) => a + (ch === " " ? 0.2 : /[MWƯƠ]/.test(ch.normalize("NFD")[0]) ? 0.62 : 0.48), 0)));
+      const tm = d.querySelector(".tm");
+      tm.style.fontSize = Math.floor(Math.min([290, 156, 106][rows.length - 1] || 100, 900 / em)) + "px";
+      tl.set(d, { opacity: 1 }, 0);
+      tl.fromTo(tm, { scale: 1 }, { scale: 1.12, duration: 0.12, ease: "power2.out" }, c.hit);
+      tl.to(tm, { scale: 1, duration: 0.4, ease: "back.out(3)" }, c.hit + 0.12);
+      tl.to(d, { opacity: 0, duration: 0.18 }, t1 - 0.18);
+    }
     function header(id, c, t0, t1, hook) {
       const d = div("hd", txt); d.id = id;
+      if (c.color) { hookHeader(d, c, t1); return; }
       const lines = String(c.title || "").split("\n");
       // chữ hoa hai dấu (Ố, Ấ, Ể…) cao hơn khung dòng: chừa thêm chỗ phía trên
       const tl_ = (s) => "tl" + (/[ẤẦẨẪẮẰẲẴẾỀỂỄỐỒỔỖ]/.test(String(s).normalize("NFC")) ? " hi" : "");
@@ -154,6 +170,50 @@ window.VOX = (function () {
     // ---------- các loại cảnh ----------
     // Mỗi hàm nhận (g, sc, t0, t1): g là khung cảnh (1080×860, toạ độ tính từ đỉnh sân khấu).
     const S = {};
+    // Mở đầu: nền màu phủ kín có tia xoay, nhân vật cắt dán to, vật lạ bay vào va trúng ở giây 0,5, cả khung rung.
+    S.hook = (g, sc, t0, t1) => {
+      const HIT = 0.5, left = sc.side === "left", s = left ? -1 : 1;
+      const bg = div("hkbg " + sc.color, g);
+      const ray = div("ray", bg);
+      div("hkdot", bg);
+      tl.fromTo(ray, { rotation: 0 }, { rotation: 30, duration: t1, ease: "none" }, 0);
+      const all = div("hkall", g, "", { position: "absolute", inset: 0 });
+      const cut = (pid, w, x, y) => {
+        const c = div("cut", all, "", { left: x + "px", top: y + "px", width: w + "px", height: w + "px" });
+        const img = document.createElement("img");
+        img.src = src(pid); img.alt = ""; c.appendChild(img);
+        return c;
+      };
+      const PX = left ? 20 : 620, PY = 330, PW = 440;
+      // tên thuật ngữ nhiều dòng thì nhân vật nhỏ và thấp xuống để không đè chữ
+      const [HW, HY] = [[860, 45], [780, 110], [740, 140]][(sc.rows || 1) - 1];
+      const hero = cut(sc.photo, HW, left ? 1040 - HW : 40, HY);
+      // tia va chạm nằm giữa nhân vật và vật bay vào
+      const b = svg(all, 620, 620, PX + PW / 2 - 310, PY + PW / 2 - 310), pts = [];
+      for (let k = 0; k < 28; k++) { const R = k % 2 ? 190 : 270 + rnd() * 40, a = k / 28 * Math.PI * 2; pts.push(`${(310 + Math.cos(a) * R).toFixed(1)},${(310 + Math.sin(a) * R).toFixed(1)}`); }
+      const star = document.createElementNS(NS, "polygon");
+      star.setAttribute("points", pts.join(" ")); star.setAttribute("fill", sc.color === "red" ? "#ffd23f" : "#d9321e");
+      star.setAttribute("stroke", "#16130f"); star.setAttribute("stroke-width", 10); star.setAttribute("stroke-linejoin", "round");
+      b.appendChild(star);
+      const pop = cut(sc.pop, PW, PX, PY);
+      // nhân vật có mặt từ khung hình đầu, dập nhẹ vào khung
+      tl.fromTo(hero, { scale: 1.12, rotation: -3 * s, transformOrigin: "50% 0%" }, { scale: 1, rotation: 0, duration: 0.35, ease: "power3.out" }, 0);
+      tl.set(hero, { transformOrigin: "50% 80%" }, 0.36);
+      tl.fromTo(pop, { opacity: 0, x: 620 * s, y: -420, scale: 1.9, rotation: 70 * s }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 8 * s, duration: 0.3, ease: "power3.in" }, HIT - 0.3);
+      tl.fromTo(b, { opacity: 0, scale: 0.2, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.22, ease: "back.out(2.5)" }, HIT);
+      tl.to(hero, { rotation: -7 * s, x: -30 * s, duration: 0.1, ease: "power3.out" }, HIT);
+      tl.to(hero, { rotation: 0, x: 0, duration: 0.5, ease: "elastic.out(1,0.4)" }, HIT + 0.1);
+      [[26, -18], [-22, 16], [16, 10], [-10, -8], [5, 4], [0, 0]].forEach(([x, y], k) => tl.to(all, { x, y, duration: 0.05, ease: "none" }, HIT + k * 0.05));
+      // sau cú va: nhúc nhích kiểu hoạt hình giấy cho tới hết cảnh
+      for (let t = HIT + 0.7, k = 0; t < t1 - 0.1; t += 0.22, k++) {
+        tl.set(hero, { rotation: k % 2 ? 1.1 : -1.1 }, t);
+        tl.set(pop, { rotation: 8 * s + (k % 2 ? -4 : 4) }, t);
+        tl.set(b, { rotation: k % 2 ? 5 : -5 }, t);
+      }
+      const lab = div("hklab", g, esc(sc.label), { left: "540px", top: "752px" });
+      tl.set(lab, { xPercent: -50 }, 0);
+      tl.fromTo(lab, { opacity: 0, scale: 2, rotation: 8 }, { opacity: 1, scale: 1, rotation: -2.5, duration: 0.22, ease: "power4.in" }, 0.85);
+    };
     S.photo = (g, sc, t0, t1) => {
       const W = 840, H = sc.label ? 660 : 720, x = 120, y = 40;
       const p = photo(g, sc.photo, W, H, { x, y });

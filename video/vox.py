@@ -22,7 +22,7 @@ W, H = 1080, 1920
 HOOK_KICKER = "Mỗi ngày một thuật ngữ trending"
 HOOK_SAY = HOOK_KICKER + ", từ hôm nay:"
 HOOK_MAX = 5.0  # giây; tên thuật ngữ dài thì câu hook dài theo
-TYPES = ["photo", "clip", "word", "quote", "stat", "timeline", "versus", "chat", "search", "list"]
+TYPES = ["hook", "photo", "clip", "word", "quote", "stat", "timeline", "versus", "chat", "search", "list"]
 SVG_MAX = 9000  # ký tự mỗi hình vẽ
 SVG_BAD = re.compile(r"<\s*(script|image|foreignObject|iframe|use)\b|\bon[a-z]+\s*=|(?:href|src)\s*=\s*[\"'](?!#)|url\(\s*[\"']?(?!#)", re.I)
 PHOTO_PX = 1400  # ảnh tải về cắt vuông 1400×1400, khung nào cũng cắt tiếp được (object-fit: cover)
@@ -43,7 +43,7 @@ def check_mark(where, text, mark):
 
 def photos_of(sc):
     """Các id ảnh một cảnh dùng."""
-    out = [sc.get("photo")] + [(sc.get(k) or {}).get("photo") for k in ("left", "right")] + \
+    out = [sc.get("photo"), sc.get("pop")] + [(sc.get(k) or {}).get("photo") for k in ("left", "right")] + \
           [it.get("photo") for it in sc.get("items") or [] if isinstance(it, dict)]
     return [p for p in out if p]
 
@@ -57,7 +57,15 @@ def check_scene(where, sc, photos):
     for pid in photos_of(sc):
         if pid not in photos:
             fail(f"{where}: ảnh '{pid}' không có trong 'photos'")
-    if t == "photo":
+    if t == "hook":
+        if not sc.get("photo") or not sc.get("pop") or sc["photo"] == sc["pop"]:
+            fail(f"{where}: hook cần 'photo' (nhân vật) và 'pop' (vật bay vào), là hai hình khác nhau")
+        if sc.get("side") not in (None, "left", "right"):
+            fail(f"{where}: 'side' chỉ là 'left' hoặc 'right'")
+        if not sc.get("label"):
+            fail(f"{where}: hook cần 'label'")
+        check_len(where, sc["label"], 22)
+    elif t == "photo":
         if not sc.get("photo"):
             fail(f"{where}: cảnh photo cần 'photo'")
         check_len(where, sc.get("label"), 22)
@@ -149,7 +157,20 @@ def check_svg(pid, q):
         fail(f"hình {pid}: SVG sơ sài quá, vẽ thêm chi tiết cho nhận ra chủ thể")
 
 
+BG_RECT = re.compile(r"(<svg[^>]*>\s*)<rect\b(?=[^>]*\bwidth\s*=\s*['\"](?:[5-9]\d\d|1\d{3}|100%)['\"])(?=[^>]*\bheight\s*=\s*['\"](?:[5-9]\d\d|1\d{3}|100%)['\"])[^>]*?(?:/>|>\s*</rect>)", re.I)
+
+
+def hook_color(sb, sc):
+    """Nền hook đỏ hay vàng: chọn màu ít có trong hai hình hơn để hình nổi lên."""
+    both = " ".join(str(sb["photos"][p]) for p in photos_of(sc)).lower()
+    return "red" if both.count("#d9321e") < both.count("#ffd23f") else "yellow"
+
+
 def write_svgs(sb, out):
+    hook = sb["scenes"][0]["beats"][0]["scene"]
+    for pid in photos_of(hook) if hook["type"] == "hook" else []:
+        if is_svg(sb["photos"][pid]):  # hình hook là hình cắt rời: bỏ nền phủ kín nếu lỡ vẽ
+            sb["photos"][pid] = BG_RECT.sub(r"\1", sb["photos"][pid].strip(), count=1)
     folder = out / "assets" / "photos"
     folder.mkdir(parents=True, exist_ok=True)
     for pid, q in sb["photos"].items():
@@ -196,8 +217,8 @@ def load(path):
         flat = lambda x: " ".join(str(x).lower().split())  # noqa: E731
         if len(sb["term"]) <= 26 and flat(sb["term"]) not in flat(hc["title"]):
             fail(f"thẻ chữ của hook phải ghi tên thuật ngữ, vd. \"Từ hôm nay:\\n{sb['term'].upper()}\"")
-        if (hook.get("scene") or {}).get("type") != "photo":
-            fail("cảnh của hook phải là 'photo': một hình vẽ gợi tò mò về thuật ngữ")
+        if (hook.get("scene") or {}).get("type") != "hook":
+            fail("cảnh của beat đầu tiên phải là 'hook' (photo + pop + label)")
     types, used = [], []
     for i, sc in enumerate(scenes, 1):
         beats = sc.get("beats") or []
@@ -219,7 +240,10 @@ def load(path):
                 fail(f"{where}: câu quá dài (>240 ký tự)")
             if b.get("scene"):
                 check_scene(where, b["scene"], photos)
-                types.append(b["scene"]["type"])
+                if b["scene"]["type"] != "hook":
+                    types.append(b["scene"]["type"])
+                elif (i, j) != (1, 1):
+                    fail(f"{where}: cảnh 'hook' chỉ dùng cho beat đầu tiên của video")
                 used += photos_of(b["scene"])
             c = b.get("card")
             if not c:
@@ -480,6 +504,22 @@ CSS = f"""
     .note {{ position: absolute; left: 90px; width: 900px; background: #fffdf6; box-shadow: 0 12px 24px rgba(40,25,5,.24); display: flex; align-items: center; gap: 30px; padding-left: 36px; }}
     .nn {{ flex: 0 0 84px; height: 84px; border-radius: 50%; background: #d9321e; color: #fff; font-family: Mono; font-weight: 700; font-size: 46px; display: flex; align-items: center; justify-content: center; }}
     .nt {{ font-family: BVP; font-weight: 800; font-size: 48px; line-height: 1.2; color: #16130f; }}
+    .hkbg {{ position: absolute; left: -60px; top: -620px; width: 1200px; height: 2040px; overflow: hidden; }}
+    .hkbg.yellow {{ background: #ffd23f; }} .hkbg.red {{ background: #d9321e; }}
+    .ray {{ position: absolute; left: -900px; top: -440px; width: 3000px; height: 3000px; border-radius: 50%; }}
+    .yellow .ray {{ background: repeating-conic-gradient(#f5b800 0deg 9deg, transparent 9deg 18deg); }}
+    .red .ray {{ background: repeating-conic-gradient(#b81f0f 0deg 9deg, transparent 9deg 18deg); }}
+    .hkdot {{ position: absolute; inset: 0; background-image: radial-gradient(rgba(22,19,15,.20) 3px, transparent 4px); background-size: 20px 20px; }}
+    .cut {{ position: absolute; }}
+    .cut img {{ position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
+      filter: drop-shadow(9px 0 0 #fff) drop-shadow(-9px 0 0 #fff) drop-shadow(0 9px 0 #fff) drop-shadow(0 -9px 0 #fff) drop-shadow(14px 18px 0 rgba(22,19,15,.45)); }}
+    .hklab {{ position: absolute; z-index: 6; background: #16130f; color: #fff; font-family: BVP; font-weight: 800; font-size: 62px; padding: 14px 34px 20px; white-space: nowrap; border: 6px solid #fff; box-shadow: 10px 12px 0 rgba(22,19,15,.35); }}
+    .hd.hk {{ left: 60px; top: 110px; width: 960px; text-align: center; }}
+    .hd.hk .k {{ letter-spacing: .06em; font-size: 38px; color: #fff; background: #16130f; display: inline-block; padding: 8px 24px 10px; }}
+    .hd.hk .k i {{ display: none; }}
+    .hk .pre {{ margin-top: 10px; font-family: BVP; font-weight: 800; font-size: 54px; line-height: 1.25; color: #16130f; }}
+    .hk .tm {{ font-family: Anton; font-weight: 400; line-height: 1.26; padding-top: .06em; color: #16130f; white-space: nowrap; transform-origin: 50% 60%; }}
+    .hk.red .pre, .hk.red .tm {{ color: #fff; }} .hk.red .tm {{ text-shadow: 7px 8px 0 #16130f; }} .hk.yellow .tm {{ text-shadow: 6px 7px 0 #fff; }}
     .osite {{ position: absolute; left: 0; right: 0; top: 430px; text-align: center; font-family: Mono; font-weight: 700; font-size: 66px; color: #16130f; z-index: 5; }}
 """
 
@@ -551,6 +591,15 @@ def main():
             c["size"] = int(c["size"] * 0.96)
         if c.get("kicker") == "Mỗi ngày một thuật ngữ":
             c.pop("sub", None)  # cảnh cuối đã có dòng topkhoahoc.online to
+    first = visuals[0]["scene"]
+    if first.get("type") == "hook":
+        # thời điểm đọc tới tên thuật ngữ (10 chữ đầu là câu cố định): tên nảy lên đúng lúc đó
+        n = len(beats[0][1]["say"].split())
+        cards[0]["hit"] = round(hook_dur * 10 / max(11, n), 2)
+        cards[0]["color"] = first["color"] = hook_color(sb, first)
+        names = [x for x in cards[0]["title"].split("\n") if not x.strip().lower().startswith("từ hôm nay")]
+        first["rows"] = min(3, max(1, len(names)))
+        sfx += [("whoosh.mp3", 0.2, 0.3), ("impact-bass-1.mp3", 0.5, 0.45), ("pop.mp3", 1.0, 0.35)]
     used = []
     for v in visuals:
         for pid in photos_of(v["scene"]):

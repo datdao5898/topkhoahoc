@@ -31,18 +31,26 @@ Câu thì giống nhau mỗi ngày, nên **hình là thứ giữ người xem l�
 
 - **`say`:** đúng câu trên. Tên tiếng Pháp, Nhật, Hàn… thì viết phiên âm trong `say` và ghi tên gốc trong `cap` (cũng đủ cả câu).
 - **`card`:** chỉ có `title`, dạng `"Từ hôm nay:\nTÊN THUẬT NGỮ"` (tên dài thì chia 2 dòng; vẫn không vừa thì bỏ dòng "Từ hôm nay:"). Không ghi `kicker`: máy tự ghi dòng "Mỗi ngày một thuật ngữ trending". Không dùng `big`.
-- **`scene`:** bắt buộc là `photo`, có `circle: true` khoanh vào chi tiết lạ và `label` ngắn. Đây là hình quan trọng nhất video, vẽ kỹ nhất.
+- **`scene`:** bắt buộc là `{"type": "hook", "photo": "p1", "pop": "p2", "side": "right", "label": "..."}`. Đây là hai hình quan trọng nhất video, vẽ kỹ nhất.
+
+Máy dựng cảnh `hook` như sau: nền đỏ hoặc vàng rực phủ kín màn hình, có tia xoay (máy tự chọn màu ít có trong hình hơn). **Nhân vật `photo`** cắt dán viền trắng, to gần hết màn hình, có mặt ngay từ khung hình đầu. Ở giây 0,5 **vật lạ `pop`** bay vào từ phía `side` (`right` hoặc `left`), đập trúng nhân vật, nổ tia, cả khung hình rung. Rồi `label` dập xuống. Vẽ theo đúng vai đó:
+
+- **`photo`:** một nhân vật (hoặc khuôn mặt cận cảnh, con vật, đồ vật có mặt mũi) **biểu cảm phóng đại hết cỡ**: mắt trợn lồi, há hốc mồm, nghiến răng, mồ hôi bắn, tóc dựng. Vẽ mặt và tay to, thân nhỏ hoặc chỉ từ ngực trở lên. Hướng mặt / mắt về phía `side`. Không vẽ người đứng toàn thân bé xíu, không mặt đơ.
+- **`pop`:** đúng **một vật lạ, to, nhận ra trong nửa giây**, chính là thứ khiến người xem hỏi "sao lại là cái này?". Vd. chiếc lốp xe, đồng hồ báo thức đang la, chiếc găng đấm bốc.
+- Cả hai là **hình cắt rời, nền trong suốt**: KHÔNG vẽ `<rect>` nền, không cảnh phòng, cửa sổ, mặt đất, chăn gối phủ ngang khung. Chủ thể chiếm **khoảng 90% khung** 600×600, gọn một khối liền, không có mảnh rời rạc xung quanh.
+- Nét đen dày 12–16 cho đường bao, mảng lớn, tương phản mạnh (đen đặc, trắng ngà, một màu nhấn). Nhìn ở cỡ ngón tay cái vẫn phải hiểu. Tránh xám nhạt trên diện rộng.
+- Màu nhấn của hai hình dùng **một màu chính** (chủ yếu đỏ hoặc chủ yếu vàng) để nền lấy màu còn lại.
 
 Cách chọn hình gợi tò mò (chọn một, đổi cách mỗi ngày; xem hình mở đầu của 7 file mới nhất trong `logs/video/` để khỏi trùng):
 
-1. **Nghĩa đen đặt sai chỗ:** vẽ nghĩa đen của chữ trong một tình huống vô lý. Vd. "Lốp": chàng trai ôm bó hoa, người lồng trong chiếc lốp xe.
-2. **Khoảnh khắc dở dang:** ngay trước hoặc ngay sau khi chuyện xảy ra, người xem muốn biết tiếp. Vd. "Hiệu ứng bầy đàn": hàng người dài đứng trước cánh cửa đóng kín.
-3. **Chi tiết lạc lõng:** cảnh đời thường, có đúng một thứ sai sai. Vd. "Slopaganda": bức ảnh đăng báo có bàn tay sáu ngón.
-4. **Phản ứng trước, lý do sau:** khuôn mặt sốc, cười, đơ nhìn vào thứ chưa thấy rõ.
+1. **Nghĩa đen đặt sai chỗ:** vẽ nghĩa đen của chữ trong một tình huống vô lý. Vd. "Lốp": chàng trai ôm bó hoa mặt mếu, chiếc lốp xe bay vào đập trúng.
+2. **Khoảnh khắc dở dang:** ngay trước hoặc ngay sau khi chuyện xảy ra, người xem muốn biết tiếp. Vd. "Thức khuya trả thù": người mắt thâm quầng nghiến răng, đồng hồ báo thức lao vào mặt.
+3. **Chi tiết lạc lõng:** người đời thường gặp đúng một thứ sai sai. Vd. "Slopaganda": người há hốc mồm, bàn tay sáu ngón chìa ra.
+4. **Phản ứng trước, lý do sau:** khuôn mặt sốc tột độ trước một vật tưởng như vô hại.
 
 - Hình phải dính thật tới nghĩa hoặc nguồn gốc trong file thuật ngữ, và phần sau của video phải giải thích được nó. Không giật gân cho có, không gợi điều video không trả lời.
 - `label` chọc thêm tò mò, **không giải nghĩa**: "Sao lại là cái lốp?", "Đếm ngón tay thử?". Nghĩa để dành cho cảnh 2.
-- Khung hook là khổ ngang (mất khoảng 11% trên và dưới của hình vuông) và vòng đỏ khoanh đúng giữa hình: đặt **chi tiết lạ ở giữa** (quanh x 300, y 280), đầu người và vật quan trọng nằm trong khoảng y 90–510.
+- Vật bay vào sẽ che khoảng 1/4 phía dưới bên `side` của nhân vật, và `label` che mép dưới: đặt mặt nhân vật lệch về phía đối diện, ở nửa trên.
 - Chủ thể to, rõ, một ý duy nhất, người tắt tiếng nhìn một giây là thấy điểm lạ.
 
 Sau hook, dựng như bình thường:
@@ -74,11 +82,11 @@ Sau hook, dựng như bình thường:
 
 Không tìm ảnh trên mạng. Mỗi hình là **một chuỗi SVG bạn tự vẽ**, viết thẳng vào JSON (thuộc tính dùng nháy đơn `'` để khỏi phải escape).
 
-- Khai báo **4–7 hình** (`p1`, `p2`…). Mỗi hình khai báo phải được dùng ít nhất một lần; cả video có hình ở **ít nhất 4 chỗ** (`photo`, hoặc trường `photo` trong `clip`, `word`, `quote`, `stat`, `versus`, `timeline`, `list`). Một hình có thể dùng lại.
+- Khai báo **5–8 hình** (hai hình đầu cho hook) (`p1`, `p2`…). Mỗi hình khai báo phải được dùng ít nhất một lần; cả video có hình ở **ít nhất 4 chỗ** (`photo`, hoặc trường `photo` trong `clip`, `word`, `quote`, `stat`, `versus`, `timeline`, `list`). Một hình có thể dùng lại.
 - Mỗi hình vẽ **một chủ thể cụ thể, nhận ra ngay**, đúng thứ câu đọc đang nói: bàn tay cầm điện thoại, cái loa, chồng báo, khuôn mặt nhăn nhó, màn hình đầy bình luận giống nhau, đồng hồ, ví tiền rỗng… Không vẽ khái niệm trừu tượng.
 - **Phong cách tranh in tạp chí** (hợp với nền giấy): nét mực đen `#16130f` dày (`stroke-width` 6–12, `stroke-linecap='round'`, `stroke-linejoin='round'`), mảng phẳng; màu chỉ dùng **giấy `#f6f1e3`, xám `#cfc6b4` / `#8a7f6c`, đen `#16130f`, đỏ `#d9321e`, vàng `#ffd23f`**, đỏ và vàng chỉ để nhấn một chi tiết. Có thể thêm đổ bóng xám lệch 8–12px, vài nét gạch chéo/chấm để có chất in. Không gradient màu mè, không giống clipart.
 - Người: vẽ đơn giản kiểu tranh minh hoạ (đầu tròn/oval, tóc là một mảng, mắt chấm, lông mày và miệng thể hiện cảm xúc rõ), hoặc chỉ vẽ phần cần thấy (bàn tay, khuôn mặt cận cảnh).
-- Thẻ mở: `<svg viewBox='0 0 600 600'>`. Phần tử đầu tiên là nền phủ kín: `<rect width='600' height='600' fill='#f6f1e3'/>` (có thể thêm hoạ tiết nhẹ). Hình dùng trong `clip` bị cắt thành dải ngang, nên vẽ khổ ngang `viewBox='0 0 1200 380'`.
+- Thẻ mở: `<svg viewBox='0 0 600 600'>`. Phần tử đầu tiên là nền phủ kín (**trừ hai hình của cảnh `hook`: nền trong suốt**): `<rect width='600' height='600' fill='#f6f1e3'/>` (có thể thêm hoạ tiết nhẹ). Hình dùng trong `clip` bị cắt thành dải ngang, nên vẽ khổ ngang `viewBox='0 0 1200 380'`.
 - Hình bị cắt theo khung (vuông, đứng hoặc ngang) và zoom chậm 14%: **đặt chủ thể ở giữa**, chừa lề ~12% bốn phía.
 - Hạn chế chữ trong hình (font hệ thống, không đẹp). Nếu cần thì chỉ số hoặc 1–2 từ ngắn, `font-family='Arial'`, `font-weight='bold'`.
 - Mỗi hình tối đa ~9.000 ký tự, ít nhất 6 phần tử. Được dùng `path`, `rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon`, `g`, `text`, `defs`, `pattern`, `clipPath`, `transform`. **Không** dùng `script`, `image`, `use`, `foreignObject`, link hay ảnh ngoài; `url(...)` chỉ trỏ tới `#id` trong cùng hình.
@@ -104,7 +112,8 @@ Sân khấu nằm giữa thẻ chữ và phụ đề. `mark` ở nhiều loại 
 
 | `type` | Trường | Dùng khi |
 |---|---|---|
-| `photo` | `photo` (bắt buộc), `label` (nhãn dán vàng ≤ 22 ký tự, có mũi tên đỏ chỉ vào ảnh), `circle: true` (khoanh đỏ vào giữa ảnh) | Một khoảnh khắc, một con người, một nơi chốn. Bắt buộc cho hook |
+| `hook` | `photo`, `pop`, `label` (≤ 22) bắt buộc; `side`: `"right"` / `"left"` | **Chỉ và luôn** cho beat đầu tiên của video |
+| `photo` | `photo` (bắt buộc), `label` (nhãn dán vàng ≤ 22 ký tự, có mũi tên đỏ chỉ vào ảnh), `circle: true` (khoanh đỏ vào giữa ảnh) | Một khoảnh khắc, một con người, một nơi chốn |
 | `clip` | `text` (bắt buộc, ≤ 150 ký tự; ≤ 110 nếu có ảnh), `head` (tít ≤ 40), `source` (≤ 24), `mark`, `photo` | Mẩu báo xé: tóm tắt một sự kiện, nguồn gốc, một nhận định |
 | `word` | `word` (≤ 20), `pron` (phiên âm ≤ 28), `kind` (≤ 24: "danh từ", "cụm từ lóng"), `def` (≤ 110), `mark`, `photo` | Mục từ điển: tên + định nghĩa (cảnh 2) |
 | `quote` | `text` (≤ 110; ≤ 90 nếu có ảnh), `by` (≤ 30), `mark`, `photo` | Một câu nói / quan điểm tiêu biểu (ghi rõ là ý của ai theo file, không bịa trích dẫn) |
@@ -115,7 +124,7 @@ Sân khấu nằm giữa thẻ chữ và phụ đề. `mark` ở nhiều loại 
 | `search` | `query` (≤ 28), `results`: 1–3 dòng (≤ 50), `mark` (đoạn trong dòng đầu) | Ô tìm kiếm gõ từng chữ rồi hiện kết quả: "ai cũng đang tìm", cách hiểu sai, câu hỏi phổ biến |
 | `list` | `items`: 2–4 `{"text": "≤ 30 (≤ 22 nếu có ảnh)", "mark": "...", "photo": "pX"}` | Dấu hiệu, lý do, các bước: thẻ ghi chú đánh số hiện lần lượt |
 
-Gợi ý mạch: hook (`photo` có `circle` + `label`) → tình huống (`chat`, `photo`) → giải nghĩa (`word`, thẻ `big`) → nguồn gốc (`timeline`, `clip`, `stat`) → vì sao / ví dụ (`list`, `versus`, `quote`, `photo`) → "Nhưng khoan…" đảo chiều (`search`, `clip`, `versus`) → lưu ý (`photo` có `label`, `list`) → `outro`.
+Gợi ý mạch: hook (cảnh `hook`) → tình huống (`chat`, `photo`) → giải nghĩa (`word`, thẻ `big`) → nguồn gốc (`timeline`, `clip`, `stat`) → vì sao / ví dụ (`list`, `versus`, `quote`, `photo`) → "Nhưng khoan…" đảo chiều (`search`, `clip`, `versus`) → lưu ý (`photo` có `label`, `list`) → `outro`.
 
 ## Ví dụ (rút gọn)
 
@@ -126,16 +135,17 @@ Gợi ý mạch: hook (`photo` có `circle` + `label`) → tình huống (`chat`
   "slug": "gen-z-stare",
   "caption": "Hỏi một câu, nhận lại vài giây im lặng nhìn chằm chằm? 😐 Kiểu nhìn này có tên hẳn hoi, còn từng làm cả TikTok cãi nhau nữa.",
   "photos": {
-    "p1": "<svg viewBox='0 0 600 600'><rect width='600' height='600' fill='#f6f1e3'/><ellipse cx='312' cy='322' rx='170' ry='200' fill='#cfc6b4'/><ellipse cx='300' cy='310' rx='170' ry='200' fill='#f6f1e3' stroke='#16130f' stroke-width='10'/><path d='M138 250 Q160 100 300 100 Q440 100 462 250 Q400 170 300 175 Q200 170 138 250 Z' fill='#16130f'/><circle cx='240' cy='300' r='14' fill='#16130f'/><circle cx='360' cy='300' r='14' fill='#16130f'/><line x1='210' y1='262' x2='268' y2='262' stroke='#16130f' stroke-width='10' stroke-linecap='round'/><line x1='332' y1='262' x2='390' y2='262' stroke='#16130f' stroke-width='10' stroke-linecap='round'/><line x1='255' y1='415' x2='345' y2='415' stroke='#16130f' stroke-width='10' stroke-linecap='round'/><path d='M300 320 L290 370 L312 370' fill='none' stroke='#16130f' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/></svg>",
+    "p1": "<svg viewBox='0 0 600 600'><ellipse cx='312' cy='322' rx='170' ry='200' fill='#cfc6b4'/><ellipse cx='300' cy='310' rx='170' ry='200' fill='#f6f1e3' stroke='#16130f' stroke-width='10'/><path d='M138 250 Q160 100 300 100 Q440 100 462 250 Q400 170 300 175 Q200 170 138 250 Z' fill='#16130f'/><circle cx='240' cy='300' r='14' fill='#16130f'/><circle cx='360' cy='300' r='14' fill='#16130f'/><line x1='210' y1='262' x2='268' y2='262' stroke='#16130f' stroke-width='10' stroke-linecap='round'/><line x1='332' y1='262' x2='390' y2='262' stroke='#16130f' stroke-width='10' stroke-linecap='round'/><line x1='255' y1='415' x2='345' y2='415' stroke='#16130f' stroke-width='10' stroke-linecap='round'/><path d='M300 320 L290 370 L312 370' fill='none' stroke='#16130f' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/></svg>",
     "p2": "<svg viewBox='0 0 600 600'>… khuôn mặt cận cảnh, mắt nhìn thẳng, miệng mím …</svg>",
     "p3": "<svg viewBox='0 0 600 600'>… bàn tay cầm điện thoại, màn hình có ô video và trái tim đỏ …</svg>",
-    "p4": "<svg viewBox='0 0 600 600'>… người đàn ông trung niên cau mày, tay chống hông …</svg>"
+    "p4": "<svg viewBox='0 0 600 600'>… người đàn ông trung niên cau mày, tay chống hông …</svg>",
+    "p5": "<svg viewBox='0 0 600 600'>… cái chuông quầy lễ tân đang rung, không nền …</svg>"
   },
   "scenes": [
     {"beats": [
       {"say": "Mỗi ngày một thuật ngữ trending, từ hôm nay: Gen Z stare",
        "card": {"title": "Từ hôm nay:\nGEN Z STARE"},
-       "scene": {"type": "photo", "photo": "p1", "label": "Sao nhìn dữ vậy?", "circle": true}},
+       "scene": {"type": "hook", "photo": "p1", "pop": "p5", "side": "right", "label": "Sao nhìn dữ vậy?"}},
       {"say": "Bạn hỏi còn size M không, em nhân viên không dạ, không gật, chỉ nhìn bạn năm giây.",
        "cap": "Bạn hỏi còn size M không, em nhân viên không dạ, không gật, chỉ nhìn bạn 5 giây.",
        "scene": {"type": "chat", "name": "Nhóm bạn thân", "msgs": [{"text": "Hỏi còn size M không mà em ấy nhìn tui 5 giây 😶", "me": true}, {"text": "Gen Z stare đó bà ơi 😂"}]}}
@@ -169,6 +179,6 @@ Gợi ý mạch: hook (`photo` có `circle` + `label`) → tình huống (`chat`
 }
 ```
 
-(Ví dụ đã rút gọn còn 5 cảnh; bài thật cần 5–8 cảnh, 170–230 chữ, ít nhất 5 loại `type`, hình vẽ ở ít nhất 4 chỗ; ở đây p2–p4 viết tắt, bài thật phải vẽ đầy đủ như p1 và một cú "Nhưng khoan…".)
+(Ví dụ đã rút gọn còn 5 cảnh; bài thật cần 5–8 cảnh, 170–230 chữ, ít nhất 5 loại `type`, hình vẽ ở ít nhất 4 chỗ; ở đây p2–p5 viết tắt, bài thật phải vẽ đầy đủ như p1 và một cú "Nhưng khoan…".)
 
 Ghi file JSON vào đúng đường dẫn được nêu trong lệnh (UTF-8, JSON hợp lệ), rồi dừng.
