@@ -568,13 +568,15 @@ def main():
     beats = [(si, b) for si, sc in enumerate(sb["scenes"]) for b in sc["beats"]]
     if "--no-voice" in sys.argv and timing.exists():
         data = json.loads(timing.read_text(encoding="utf-8"))
-        for (_, b), (st, du) in zip(beats, data["beats"]):
-            b["_start"], b["_dur"] = st, du
+        for (_, b), row in zip(beats, data["beats"]):
+            b["_start"], b["_dur"] = row[0], row[1]
+            if len(row) > 2:
+                b["_segs"] = row[2]
         speech_end = data["end"]
     else:
         print(f"Tạo giọng đọc ({M.VOICE})…", flush=True)
         beats, speech_end = M.voice(sb, out, lead=0)
-        timing.write_text(json.dumps({"beats": [[b["_start"], b["_dur"]] for _, b in beats], "end": speech_end}), encoding="utf-8")
+        timing.write_text(json.dumps({"beats": [[b["_start"], b["_dur"], b["_segs"]] for _, b in beats], "end": speech_end}, ensure_ascii=False), encoding="utf-8")
     hook_dur = beats[0][1]["_dur"]
     if hook_dur > HOOK_MAX:
         if "--lenient" not in sys.argv:

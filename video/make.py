@@ -85,11 +85,53 @@ def syllables(text):
     return max(1, n)
 
 
+# Khoảng ngắt theo dấu câu. VieNeu gom cả câu (≤256 ký tự) vào một lần đọc nên gần như không ngắt ở
+# dấu phẩy, dấu chấm bên trong câu; vì vậy mỗi câu được tách thành từng vế, đọc riêng rồi chèn khoảng lặng.
+# (VieNeu tự ngắt sẵn ~0,15-0,22 giây ở dấu phẩy, nên phải dài hơn hẳn mức đó mới nghe ra nhấn nhá.)
+PAUSE = {",": 0.3, ";": 0.36, ":": 0.38, ".": 0.48, "!": 0.48, "?": 0.52, "…": 0.6}
+MIN_PIECE = 7  # ký tự; vế ngắn hơn ("Ừ,", "Thật?") gộp với vế sau, vì đọc riêng 1-2 chữ VieNeu dễ đọc lệch
+
+
+def end_mark(text):
+    s = text.strip().rstrip("\"'”’»)]")
+    if s.endswith("...") or s.endswith("…"):
+        return "…"
+    return s[-1] if s else ""
+
+
+def pieces(text):
+    # tách sau dấu câu có khoảng trắng theo sau, để "3.5" hay "1,5 triệu" không bị cắt
+    raw = [p for p in re.split(r"(?<=[,;:.!?…\"”’)])\s+", text.strip()) if p.strip()]
+    out = []
+    for p in raw:
+        if out and (len(out[-1]) < MIN_PIECE or end_mark(out[-1]) not in PAUSE):
+            out[-1] += " " + p
+        else:
+            out.append(p)
+    if len(out) > 1 and len(out[-1]) < MIN_PIECE:
+        tail = out.pop()
+        out[-1] += " " + tail
+    return out
+
+
 def gap_after(text, last_in_scene):
     if last_in_scene:
-        return 0.55
-    end = text.strip()[-1]
-    return {".": 0.32, "!": 0.32, "?": 0.32, ":": 0.22, ",": 0.15}.get(end, 0.2)
+        return 0.6
+    return PAUSE.get(end_mark(text), 0.22)
+
+
+def say_piece(tts, text, raw, cut, label):
+    for attempt in range(4):
+        tts.save(tts.infer(text, voice=VOICE), str(raw))
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(raw), "-af",
+                        "silenceremove=start_periods=1:start_threshold=-45dB,areverse,"
+                        "silenceremove=start_periods=1:start_threshold=-45dB,areverse,aresample=48000",
+                        "-ac", "1", str(cut)], check=True)
+        d = ffdur(cut)
+        if 0.12 < d / syllables(text) < 0.45:
+            break
+        print(f"  đọc lại {label} (lần {attempt + 1}): {text}", flush=True)
+    return d
 
 
 def voice(sb, out, lead=0.3):
@@ -102,23 +144,24 @@ def voice(sb, out, lead=0.3):
     parts = [(None, lead)] if lead else []
     for n, (si, b) in enumerate(beats):
         text = b["say"].strip()
-        for attempt in range(4):
-            raw, cut = tmp / f"{n:03d}_raw.wav", tmp / f"{n:03d}.wav"
-            tts.save(tts.infer(text, voice=VOICE), str(raw))
-            subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(raw), "-af",
-                            "silenceremove=start_periods=1:start_threshold=-45dB,areverse,"
-                            "silenceremove=start_periods=1:start_threshold=-45dB,areverse,aresample=48000",
-                            "-ac", "1", str(cut)], check=True)
-            d = ffdur(cut)
-            if 0.12 < d / syllables(text) < 0.45:
-                break
-            print(f"  đọc lại câu {n} (lần {attempt + 1}): {text}", flush=True)
+        segs = []
+        ps = pieces(text)
+        for k, p in enumerate(ps):
+            cut = tmp / f"{n:03d}_{k}.wav"
+            d = say_piece(tts, p, tmp / f"{n:03d}_{k}_raw.wav", cut, f"câu {n}")
+            segs.append([p, t, d])
+            parts.append((cut, d))
+            t += d
+            if k + 1 < len(ps):
+                g = PAUSE.get(end_mark(p), 0.2)
+                parts.append((None, g))
+                t += g
         last = n + 1 == len(beats) or beats[n + 1][0] != si
-        b["_start"], b["_dur"] = t, d
+        b["_start"], b["_dur"], b["_segs"] = segs[0][1], t - segs[0][1], segs
         g = gap_after(text, last)
-        parts += [(cut, d), (None, g)]
-        print(f"  {r(t):>6}s {text}", flush=True)
-        t += d + g
+        parts.append((None, g))
+        print(f"  {r(b['_start']):>6}s {' | '.join(ps)}", flush=True)
+        t += g
     speech_end = t
     factor = 1.0
     if speech_end > MAX_SPEECH:
@@ -127,6 +170,9 @@ def voice(sb, out, lead=0.3):
         for _, b in beats:
             b["_start"] /= factor
             b["_dur"] /= factor
+            for s in b["_segs"]:
+                s[1] /= factor
+                s[2] /= factor
     # ghép: khoảng lặng + từng câu
     lines = []
     for f, d in parts:
@@ -166,17 +212,34 @@ TAB_CAP_CSS = f"""    .cap-t {{ background: {INK} !important; color: #ffffff !im
     .cap-t .w {{ padding: 0 0.14em; margin: 0 -0.1em; border-radius: 6px; }}"""
 
 
+def speech_clock(b):
+    # tỉ lệ âm tiết đã đọc (0..1) -> thời điểm, bỏ qua khoảng ngắt giữa các vế
+    segs = b.get("_segs") or [[b["say"], b["_start"], b["_dur"]]]
+    sy = [syllables(s[0]) for s in segs]
+    total = sum(sy)
+
+    def at(frac, begin=False):
+        x = frac * total
+        for (_, st, du), n in zip(segs, sy):
+            if x < n - 1e-6 or (x <= n + 1e-6 and not begin):
+                return st + du * x / n
+            x -= n
+        return segs[-1][1] + segs[-1][2]
+    return at
+
+
 def captions_html(beats, style="classic"):
     pop, tab = style == "pop", style == "tabloid"
     items = []
     for _, b in beats:
         groups = caption_groups(b.get("cap") or b["say"])
         total = sum(syllables(g) for g in groups)
+        at = speech_clock(b)
         acc = 0
         for g in groups:
-            s = b["_start"] + b["_dur"] * acc / total
+            s = at(acc / total, begin=True)
             acc += syllables(g)
-            e = b["_start"] + b["_dur"] * acc / total
+            e = at(acc / total)
             items.append([g, s, e])
     marks, js = [], []
     for i, (text, s, e) in enumerate(items):
