@@ -8,9 +8,10 @@
 #   powershell -ExecutionPolicy Bypass -File scripts\daily-video.ps1 -Slug aura -At 20:00   → hẹn đăng 20:00 hôm nay
 #   powershell -ExecutionPolicy Bypass -File scripts\daily-video.ps1 -NoPost            → chỉ dựng video, không đăng
 #   powershell -ExecutionPolicy Bypass -File scripts\daily-video.ps1 -Date 2026-10-20 -DryRun   → làm video, không đăng
-# Các bước: Claude viết storyboard (scripts/daily-video-prompt.md) → video/vox.py (kiểu Vox: ảnh thật cắt dán, Claude chọn ảnh,
-#           giọng VieNeu "Hải Đăng", dựng cảnh; kiểu người que cũ video/stick.py chỉ chạy tay)
-#           → HyperFrames check + render → scripts/facebook-video.mjs (đăng Reel, ghi logs/facebook-videos.json).
+# Các bước (từ 2026-12-22): Claude viết storyboard (scripts/daily-video-prompt.md, tự chọn kiểu B1/B2/B3 của bộ
+#           stickman-video-director) → video/stickman.py (giọng VieNeu "Hải Đăng" + video/stickman.mjs render bằng
+#           Code Engine của skill directing-stickman-videos) → scripts/facebook-video.mjs (đăng Reel, ghi logs/facebook-videos.json).
+#           Kiểu Vox cũ (video/vox.py + HyperFrames, prompt scripts/daily-video-prompt-vox.md) chỉ còn chạy tay.
 # Nếu video.mp4 đã dựng sẵn thì dùng luôn; muốn dựng lại thì xoá video.mp4 đó.
 param([string]$Date, [string]$Slug, [string]$At = "", [switch]$DryRun, [switch]$NoPost)
 
@@ -23,7 +24,6 @@ New-Item -ItemType Directory -Force (Join-Path $LogDir "video") | Out-Null
 $Log = Join-Path $LogDir ("daily-term-" + (Get-Date -Format "yyyy-MM") + ".log")
 $VideoRoot = if ($env:TOPKHOAHOC_VIDEO_DIR) { $env:TOPKHOAHOC_VIDEO_DIR } else { "C:\Users\datda\Videos\topkhoahoc" }
 $VenvPython = if ($env:VIENEU_PYTHON) { $env:VIENEU_PYTHON } else { Join-Path $VideoRoot "voice-samples\vieneu-env\Scripts\python.exe" }
-$Hf = "hyperframes@0.8.201"
 $env:HF_HUB_DISABLE_SYMLINKS_WARNING = "1"
 
 function Log($msg) {
@@ -81,27 +81,19 @@ if (-not $DryRun -and (Test-Path (Join-Path $out "video.mp4"))) {
         --permission-mode acceptEdits --allowedTools Read Write Glob Grep 2>&1 | ForEach-Object { Log "  [claude] $_" }
     }
     if (-not (Test-Path $board)) { continue }
-    Log "Dựng video kiểu Vox (ảnh + giọng đọc + cảnh)..."
-    # Kiểu người que (video/stick.py) và ảnh toàn khung (video/photo.py) vẫn chạy tay được.
-    # Lần thử cuối thêm --lenient (câu hook hơi dài, ảnh chưa thật hợp vẫn cho qua).
+    Log "Dựng video kiểu người que Code Engine (giọng đọc + hình + render, khoảng 10 phút)..."
+    # Lần thử cuối thêm --lenient (câu hook hơi dài, kịch bản hơi ngắn vẫn cho qua).
     # Gán mảng rõ ràng: "if" trả về 1 phần tử sẽ bị PowerShell bóc thành chuỗi, splat chuỗi thì tách từng ký tự (- - l e n...).
     [string[]]$extra = @()
     if ($try -ge 2) { $extra = @("--lenient") }
-    $lines = & $VenvPython -X utf8 video/vox.py $board $out --pick @extra 2>&1 | ForEach-Object { "$_" } | Where-Object { $_ -notmatch "warn" }
+    $lines = & $VenvPython -X utf8 video/stickman.py $board $out @extra 2>&1 | ForEach-Object { "$_" } | Where-Object { $_ -notmatch "warn" }
     $lines | ForEach-Object { Log "  $_" }
     if ($LASTEXITCODE -eq 0) { break }
-    if ($LASTEXITCODE -ne 2) { Fail "video/vox.py lỗi" }
+    if ($LASTEXITCODE -ne 2) { Fail "video/stickman.py lỗi" }
     $note = " Lan truoc file bi loi: " + (($lines | Where-Object { $_ -match "LỖI" }) -join " ") + ". Sua lai cho dung."
     Remove-Item $board -ErrorAction SilentlyContinue
   }
-  if (-not (Test-Path (Join-Path $out "index.html"))) { Fail "Không tạo được storyboard hợp lệ cho $slug" }
-
-  Push-Location $out
-  try {
-    if ((Run "npx --yes $Hf check") -ne 0) { Fail "HyperFrames check báo lỗi ở $out" }
-    Log "Render video (khoảng 10 phút)..."
-    if ((Run "npx --yes $Hf render --output video.mp4") -ne 0 -or -not (Test-Path video.mp4)) { Fail "Render lỗi ở $out" }
-  } finally { Pop-Location }
+  if (-not (Test-Path (Join-Path $out "video.mp4"))) { Fail "Không dựng được video cho $slug" }
   Log "Video: $out\video.mp4"
 }
 

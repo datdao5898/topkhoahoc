@@ -42,7 +42,7 @@ function TermsForToday {
     Where-Object { -not (Select-String -Path $_.FullName -Pattern "^bonus:\s*true" -Quiet) }
 }
 
-# Làm video dọc (kiểu Vox) cho thuật ngữ rồi đăng Reel ngay lên Facebook, caption có link bài (scripts/daily-video.ps1, tiến trình riêng, tự ghi log).
+# Làm video dọc (kiểu người que Code Engine B1/B2/B3) cho thuật ngữ rồi đăng Reel ngay lên Facebook, caption có link bài (scripts/daily-video.ps1, tiến trình riêng, tự ghi log).
 # Từ 2026-12-08 chỉ đăng Reel kèm link, không đăng bài viết riêng nữa (theo yêu cầu anh David).
 # Muốn đăng bài viết tay cho một ngày: node scripts/facebook-post.mjs YYYY-MM-DD
 function MakeVideo {
