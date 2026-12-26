@@ -9,12 +9,13 @@ Giọng đọc nam (VieNeu-TTS "Hải Đăng"). Từ 2026-12-22 video dựng the
 
 | `style` | Trông như thế nào | Hợp với |
 |---|---|---|
-| `B1` · Minimal Line Art | Nền trắng có lưới mờ. Người que nét mực đen mảnh, đầu tròn rỗng, mặt biểu cảm đơn giản. Đồ vật vẽ tay kiểu bút sáp, ít màu; nhấn bằng **đỏ** `#EC4338`. Chữ viết tay đen, chữ quan trọng màu đỏ. Không nền cảnh. | Khái niệm, công nghệ, mạng xã hội, kinh tế, tâm lý dạng "giải thích một ý": mặc định khi phân vân |
+| `B1` · Minimal Line Art | Nền trắng có lưới mờ. Người que nét mực đen mảnh, đầu tròn rỗng, mặt biểu cảm đơn giản. Đồ vật vẽ tay kiểu bút sáp, ít màu; nhấn bằng **đỏ** `#EC4338`. Chữ viết tay đen, chữ quan trọng màu đỏ. Không nền cảnh. | Khái niệm, công nghệ, mạng xã hội, kinh tế, tâm lý dạng "giải thích một ý" không cần bối cảnh |
 | `B2` · Colorful Hand-Drawn | Nền giấy ấm. **Cảnh màu đời thường** (tường, sàn gỗ, cửa, bàn, giường) tông dịu: đất nung `#b9533b`, xanh xám `#3f5a73`, kem `#e8d9b5`, ô liu `#7a8b5a`, nâu `#8a5a3c`; nét mực nâu đen `#2b2622` mảnh. Người que đầu tròn trắng, mắt chấm. | Thói quen, đời sống, cảm xúc, quan hệ, công sở, giấc ngủ, chuyện "ai cũng từng gặp" |
 | `B3` · Retro TV | Nền tối như màn hình TV cũ có scanline. Người và đồ vật là **khối trắng / xám phát sáng** (`#f2f2f2`, `#9aa0a6`, `#5f6368`), nhấn **đỏ** `#e0383e` rất tiết kiệm. Chữ trắng in hoa. | Chuyện lạ, bí ẩn, mặt tối của mạng, lừa đảo, thuyết âm mưu, chuyện hơi rùng rợn hay "sự thật ít ai biết" |
 
+- **Chọn theo kịch bản, không theo khuôn:** viết xong lời đọc rồi mới chọn kiểu. Hỏi: phần lớn các câu diễn ra ở đâu? Có nơi chốn đời thường (lớp học, văn phòng, quán xá, phòng ngủ) → B2. Là ý niệm, so sánh, sơ đồ → B1. Có cảm giác lạ, rợn, bị lừa → B3. Không có kiểu mặc định.
 - Đổi kiểu cho đa dạng: xem trường `style` trong 5 storyboard mới nhất ở `logs/video/` (file `.json`); nếu cả 3 bài gần nhất cùng một kiểu thì chỉ chọn lại kiểu đó khi thật sự hợp hơn hẳn.
-- Ghi lý do ngắn vào `style_reason`.
+- Ghi vào `style_reason`: vì sao kiểu này hợp với kịch bản, và vì sao không chọn hai kiểu kia.
 - **Mọi hình trong video vẽ theo đúng kiểu đã chọn** (bảng màu, độ dày nét, cách vẽ người).
 
 ## Nguồn
@@ -25,26 +26,64 @@ Giọng đọc nam (VieNeu-TTS "Hải Đăng"). Từ 2026-12-22 video dựng the
 ## Văn phong
 
 - Tiếng Việt, **trẻ trung, tếu, gần gũi**: "nha", "đó", "luôn", "kìa", "á", câu ngắn, có nhịp. Như kể cho bạn nghe chứ không đọc bài giảng.
-- Mạch kể: hook gọi tên → tình huống người xem nhận ra ngay (xưng "bạn") → nghĩa → nguồn gốc → vì sao → cú đảo chiều "Nhưng khoan…" ở khoảng 2/3 video → điều nên nhớ → kết nhẹ nhàng (có thể mời bình luận, vd. "Bạn từng gặp chưa, kể nghe với!"; không hứa làm video trả lời).
+- Mạch kể: **hook 3 giây** → câu cố định gọi tên → tình huống người xem nhận ra ngay (xưng "bạn") → nghĩa → nguồn gốc → vì sao → cú đảo chiều "Nhưng khoan…" ở khoảng 2/3 video → điều nên nhớ → kết nhẹ nhàng (có thể mời bình luận, vd. "Bạn từng gặp chưa, kể nghe với!"; không hứa làm video trả lời).
 - Tổng cộng khoảng **170–230 chữ** trong các `say`. Mỗi `say` là **một câu** (tối đa ~25 chữ).
 - Trong `say`, viết số bằng chữ để máy đọc đúng ("năm một chín bảy tám"); khi đó thêm `cap` là câu hiển thị phụ đề có số ("Năm 1978, …"). Từ tiếng Anh giữ nguyên. Từ tiếng Pháp, Nhật, Hàn… thì viết phiên âm tiếng Việt trong `say` và giữ chữ gốc trong `cap`.
 - Không bịa, không "tôi đã thử", không câu bán hàng ("ưu đãi", "đặt ngay", "inbox"). Câu tình huống đổi cách mở mỗi ngày, không dùng cụm "dính rồi".
 - **Không có nhạc nền** (máy chỉ thêm vài tiếng động nhỏ: pop, lật giấy).
 
-## Câu hook mở đầu
+## Hook 3 giây đầu (cảnh 1, `opener`)
 
-**Cảnh 1 luôn là cảnh hook, có đúng 1 beat** với câu cố định (từ 2026-12-13), chỉ thay tên thuật ngữ, không thêm bớt chữ nào:
+Từ 2026-12-27 (theo yêu cầu anh David) video mở bằng **một câu hook mạnh, đọc dưới 3 giây**, rồi mới tới câu cố định của kênh. Lúc viết phần này, bạn là người chuyên viết hook cho Shorts / Reels / TikTok.
+
+- Chủ đề: thuật ngữ của bài. Người xem: người trẻ Việt (học sinh, sinh viên, người mới đi làm). Nền tảng: Facebook Reels. Giọng: trẻ trung, tếu, có cảm xúc.
+
+**Bước 1: viết 10 câu hook** vào `hooks`. Mỗi câu:
+
+- **Tối đa 12 chữ** (nên 7–11), đọc to dưới 3 giây, nghe một lần là hiểu.
+- Đứng một mình làm **chữ to trên khung hình đầu** vẫn hiểu, kể cả khi tắt tiếng.
+- Dùng từ **kịch tính, cảm xúc, có hình ảnh** (nợ, lộ, mất, bẻ lái, thất bại, chặn…), ưu tiên từ có sẵn trong kịch bản.
+- **Không** mở sáo rỗng ("Trong video này", "Xin chào", "Bạn có biết"), không lấp chữ, không giật tít suông: phần sau của video phải trả lời được câu hook, và mọi sự thật trong câu phải có trong file thuật ngữ.
+- Không doạ nạt, không chê bai người xem hay người thật.
+
+**Trộn có chủ ý, ít nhất 5 trong 6 kiểu** (`pattern`):
+
+| `pattern` | Kiểu | Ví dụ (trend ước mơ nghề nghiệp) |
+|---|---|---|
+| `cau-hoi` | câu hỏi sắc | Làm khác ước mơ hồi bé, bạn thất bại à? |
+| `su-that-bat-ngo` | sự thật bất ngờ | Trend này không mới: 2020 đã có rồi! |
+| `canh-bao` | cảnh báo lỗi sai | Khoan khoe nghề! Bạn đang lộ tên công ty đấy. |
+| `truoc-sau` | trước và sau | Bé đòi làm phi hành gia, giờ đi máy bay còn say. |
+| `to-mo` | khoảng trống tò mò | Dòng cuối tấm ảnh này mới là cú bẻ lái. |
+| `noi-thang` | nói thẳng với "bạn" | **Bạn nợ đứa trẻ lớp 1 một lời giải thích.** (câu anh David ưng) |
+
+Mỗi câu kèm `visual`: người xem thấy gì ở khung hình đầu tiên.
+
+**Bước 2: chọn 1 câu** (`hook_pick`, đếm từ 1) và ghi lý do ở `hook_why`. Chọn câu **chạm cảm xúc nhất** mà vẫn dẫn thẳng vào ý chính hoặc cú đảo chiều của video; đừng chọn câu chỉ để gây sốc. Không chọn cùng `pattern` với cả 2 video gần nhất (xem `hooks` + `hook_pick` trong `logs/video/`, nếu có).
+
+**Bước 3: dựng thành cảnh 1:**
+
+`{ "opener": { "actor": "d1", "prop": "d2", "backdrop": "toi" }, "beats": [ { "say": "câu hook được chọn" } ] }`
+
+- `actor`: nhân vật / vật chính diễn đúng `visual`, vẽ to, biểu cảm phóng đại. `prop` (tuỳ chọn): hình thứ hai đập vào bên phải sau gần 1 giây, dành cho kiểu trước / sau hoặc vật bị lộ. Đừng vẽ chữ của câu hook vào hình: máy tự đặt cả câu thật to ở trên.
+- `backdrop`: nền rực phủ kín khung, máy tự vẽ. B1/B2: `vang` (tia nắng, hào hứng), `do` (tia đỏ cam, cảnh báo), `xanh` (vệt tốc độ, bất ngờ), `toi` (đèn sân khấu rọi, buồn / hối hận). B3: `toi` hoặc `do`.
+- `say` chép y nguyên câu được chọn. Câu có số thì viết số bằng chữ trong `say`.
+- Cảnh này không có phụ đề (câu hook đã là chữ to). Các cảnh sau làm như bình thường.
+
+## Câu cố định của kênh (cảnh 2, `hook`)
+
+**Cảnh 2 luôn là cảnh giới thiệu, có đúng 1 beat** với câu cố định (từ 2026-12-13), chỉ thay tên thuật ngữ, không thêm bớt chữ nào:
 
 > Mỗi ngày một thuật ngữ trending, từ hôm nay: [tên thuật ngữ]
 
-Máy tự dựng cảnh này: dòng "Mỗi ngày một thuật ngữ trending" + **tên thuật ngữ chữ thật to** ở trên, **nhân vật `actor`** to giữa khung hiện ngay từ khung hình đầu, ở giây 0,5 **vật lạ `pop`** bay vào từ phía `side` đập trúng làm nhân vật rung lên, rồi `label` hiện ở dưới. Câu thì giống nhau mỗi ngày, nên **hình là thứ giữ người xem lại**: nhìn vào phải bật ra câu hỏi "ủa, cái này liên quan gì tới chữ kia?".
+Máy tự dựng cảnh này: dòng "Mỗi ngày một thuật ngữ trending" + **tên thuật ngữ chữ thật to** ở trên, **nhân vật `actor`** to giữa khung hiện ngay đầu cảnh, nửa giây sau **vật lạ `pop`** bay vào từ phía `side` đập trúng làm nhân vật rung lên, rồi `label` hiện ở dưới. Câu thì giống nhau mỗi ngày, nên **hình là thứ giữ người xem lại**: nhìn vào phải bật ra câu hỏi "ủa, cái này liên quan gì tới chữ kia?".
 
 - **`actor`:** người que (theo kiểu B đã chọn) **biểu cảm phóng đại hết cỡ**: mắt trợn, há hốc mồm, tay giơ lên, mồ hôi bắn. Vẽ đầu và mặt to, rõ. Hướng mặt về phía `side`.
 - **`pop`:** đúng **một vật lạ, to, nhận ra trong nửa giây**, chính là thứ khiến người xem hỏi "sao lại là cái này?" (chiếc lốp xe, đồng hồ báo thức, găng đấm bốc…), dính thật tới nghĩa hoặc nguồn gốc thuật ngữ, phần sau video giải thích được.
 - Cách chọn (đổi mỗi ngày): nghĩa đen đặt sai chỗ · khoảnh khắc dở dang · chi tiết lạc lõng · phản ứng trước, lý do sau.
-- **`label`** (≤ 26 ký tự) chọc thêm tò mò, **không giải nghĩa**: "Sao lại là cái lốp?". Nghĩa để dành cho cảnh 2.
+- **`label`** (≤ 26 ký tự) chọc thêm tò mò, **không giải nghĩa**: "Sao lại là cái lốp?". Nghĩa để dành cho cảnh sau.
 
-Cảnh 2 là tình huống đời thường nối với hình vừa thấy; cảnh 3 trả lời ngay thuật ngữ nghĩa là gì. Không câu kéo.
+Cảnh 3 là tình huống đời thường nối với hình vừa thấy; cảnh 4 trả lời ngay thuật ngữ nghĩa là gì. Không câu kéo.
 
 ## Định dạng
 
@@ -55,8 +94,12 @@ Cảnh 2 là tình huống đời thường nối với hình vừa thấy; cả
   "term": "Tên thuật ngữ như trong file",
   "slug": "slug-file",
   "caption": "Mô tả bài Facebook: 1–3 câu, có 1 emoji, gợi tò mò. Không chèn link, không hashtag (máy tự thêm).",
+  "hooks": [ { "text": "câu hook 1", "pattern": "cau-hoi", "visual": "khung hình đầu thấy gì" }, "… đủ 10 câu" ],
+  "hook_pick": 3,
+  "hook_why": "Chạm cảm xúc nhất, dẫn thẳng tới cú đảo chiều",
   "drawings": { "d1": "<svg viewBox='0 0 600 600'>…</svg>", "d2": "…" },
   "scenes": [
+    { "opener": { "actor": "d5", "backdrop": "toi" }, "beats": [ { "say": "câu hook được chọn" } ] },
     { "hook": { "actor": "d1", "pop": "d2", "side": "right", "label": "Sao lại là cái lốp?" },
       "beats": [ { "say": "Mỗi ngày một thuật ngữ trending, từ hôm nay: ..." } ] },
     { "title": "CHỮ NGẮN", "beats": [ { "say": "..." }, { "say": "...", "cap": "..." } ],
@@ -69,7 +112,7 @@ Cảnh 2 là tình huống đời thường nối với hình vừa thấy; cả
 }
 ```
 
-- **6–9 cảnh**: cảnh 1 là hook (1 beat), các cảnh giữa mỗi cảnh **1–3 beat** (đổi cảnh khoảng 4–8 giây một lần), cảnh cuối là `{"outro": true}` với **đúng 1 beat** chỉ có `say` (và `cap` nếu cần). Cảnh cuối máy tự dựng: tên thuật ngữ, nhân vật `actor` của hook vẫy chào, dòng topkhoahoc.online.
+- **7–10 cảnh**: cảnh 1 là `opener` (1 beat), cảnh 2 là `hook` (1 beat), các cảnh giữa mỗi cảnh **1–3 beat** (đổi cảnh khoảng 4–8 giây một lần), cảnh cuối là `{"outro": true, "actor": "dX"}` (`actor` tuỳ chọn: tư thế vui / chào; bỏ trống thì dùng `actor` của hook) với **đúng 1 beat** chỉ có `say` (và `cap` nếu cần). Cảnh cuối máy tự dựng: tên thuật ngữ, nhân vật, dòng topkhoahoc.online.
 - Mỗi `beat` có `say` (bắt buộc), `cap` (tuỳ chọn). Phụ đề máy tự tạo từ `cap` hoặc `say`.
 
 ### Sân khấu và `items` (các cảnh giữa)
@@ -94,7 +137,7 @@ Mỗi cảnh giữa là **một khung hình người que** do bạn sắp đặt
 
 Không tìm ảnh trên mạng. Mỗi hình là **một chuỗi SVG bạn tự vẽ**, viết thẳng vào JSON (thuộc tính dùng nháy đơn `'`).
 
-- Khai báo **6–12 hình** (`d1`, `d2`…; hai hình đầu cho hook). Mỗi hình khai báo phải được dùng ít nhất một lần; một hình có thể dùng lại ở nhiều cảnh (nhân vật chính nên xuất hiện lại nhiều lần với tư thế khác nhau: vẽ **2–4 tư thế** của cùng một người que: buồn, ngạc nhiên, chỉ tay, vui…).
+- Khai báo **7–14 hình** (`d1`, `d2`…; hai hình đầu cho cảnh `hook`, thêm hình cho `opener`). Mỗi hình khai báo phải được dùng ít nhất một lần; một hình có thể dùng lại ở nhiều cảnh (nhân vật chính nên xuất hiện lại nhiều lần với tư thế khác nhau: vẽ **2–4 tư thế** của cùng một người que: buồn, ngạc nhiên, chỉ tay, vui…).
 - Hình người / đồ vật: `<svg viewBox='0 0 600 600'>` (hoặc khổ khác hợp với vật, vd. `0 0 600 400`), **nền trong suốt**: không vẽ `<rect>` phủ nền, không mặt đất, không khung. Máy tự cắt sát mép hình, nên vẽ **một khối liền**, chủ thể chiếm gần hết khung.
 - **Người que đúng kiểu:**
   - B1: đầu tròn rỗng (fill trắng `#ffffff`, viền `#191916` dày 6–8), thân/tay/chân là **một nét** `#191916` dày 6–8 `stroke-linecap='round'`, mặt: mắt chấm hoặc nét, lông mày + miệng thể hiện cảm xúc rõ, có thể thêm vài nét tóc. Đồ vật tô màu phẳng nhạt kiểu bút sáp, viền đen mảnh, nhấn đỏ `#EC4338` một chi tiết.
@@ -121,7 +164,14 @@ Không tìm ảnh trên mạng. Mỗi hình là **một chuỗi SVG bạn tự v
     "d5": "<svg viewBox='0 0 600 400'>… điện thoại có ô video và trái tim đỏ …</svg>",
     "d6": "<svg viewBox='0 0 600 600'>… người que lớn tuổi chống hông, cau mày …</svg>"
   },
+  "hooks": [
+    {"text": "Bạn hỏi giá, họ trả bạn sự im lặng.", "pattern": "noi-thang", "visual": "Nhân viên đơ mặt nhìn thẳng vào ống kính"},
+    {"text": "Vì sao người trẻ nhìn bạn như đứng hình?", "pattern": "cau-hoi", "visual": "Mặt người que phóng to, mắt không chớp"}
+  ],
+  "hook_pick": 1,
+  "hook_why": "Ai đi mua đồ cũng từng gặp, dẫn thẳng vào cảnh ở quầy",
   "scenes": [
+    {"opener": {"actor": "d3", "backdrop": "do"}, "beats": [{"say": "Bạn hỏi giá, họ trả bạn sự im lặng."}]},
     {"hook": {"actor": "d1", "pop": "d2", "side": "right", "label": "Sao nhìn dữ vậy?"},
      "beats": [{"say": "Mỗi ngày một thuật ngữ trending, từ hôm nay: Gen Z stare"}]},
     {"title": "CÒN SIZE M KHÔNG?",
@@ -150,6 +200,6 @@ Không tìm ảnh trên mạng. Mỗi hình là **một chuỗi SVG bạn tự v
 }
 ```
 
-(Ví dụ rút gọn; bài thật cần 6–9 cảnh, 170–230 chữ, một cú "Nhưng khoan…", và mọi hình vẽ đầy đủ như `d1`.)
+(Ví dụ rút gọn; bài thật cần đủ 10 câu `hooks`, 7–10 cảnh, 170–230 chữ, một cú "Nhưng khoan…", và mọi hình vẽ đầy đủ như `d1`.)
 
 Ghi file JSON vào đúng đường dẫn được nêu trong lệnh (UTF-8, JSON hợp lệ), rồi dừng.

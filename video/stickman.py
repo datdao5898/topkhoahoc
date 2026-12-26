@@ -3,7 +3,7 @@
 Từ 2026-12-22 (theo yêu cầu anh David) đây là kiểu dựng mặc định của video thuật ngữ hằng ngày;
 Claude tự chọn B1 / B2 / B3 hợp với từng thuật ngữ (ghi ở "style" trong storyboard).
 
-  python video/stickman.py <storyboard.json> <thư mục ra> [--no-voice] [--lenient]
+  python video/stickman.py <storyboard.json> <thư mục ra> [--no-voice] [--lenient] [--peek]
 
 Các bước: kiểm tra storyboard → giọng VieNeu "Hải Đăng" (video/make.py, ngắt theo dấu câu)
 → video/stickman.mjs (vẽ SVG thành PNG, ráp project.json, render bằng renderer của skill) → <thư mục ra>/video.mp4.
@@ -19,6 +19,13 @@ M.VOICE = "Hải Đăng"
 HOOK_KICKER = "Mỗi ngày một thuật ngữ trending"
 HOOK_SAY = HOOK_KICKER + ", từ hôm nay:"
 HOOK_MAX = 5.0
+# Hook 3 giây (từ 2026-12-27, theo yêu cầu anh David): cảnh "opener" đứng trước câu cố định.
+# Claude viết 10 câu hook trộn nhiều kiểu ("hooks"), chọn 1 ("hook_pick"); chữ to trên khung hình đầu, đọc dưới 3 giây.
+OPENER_MAX = 3.0
+OPENER_WORDS = 12
+PATTERNS = ("cau-hoi", "su-that-bat-ngo", "canh-bao", "truoc-sau", "to-mo", "noi-thang")
+BACKDROPS = {"B1": ("vang", "do", "xanh", "toi"), "B2": ("vang", "do", "xanh", "toi"), "B3": ("toi", "do")}
+FILLER = ("trong video này", "xin chào", "chào mừng", "chào các bạn", "hôm nay mình sẽ", "bạn có biết")
 STYLES = ("B1", "B2", "B3")
 ENTERS = ("none", "pop", "fade", "drop", "rise", "from-left", "from-right", "draw")
 MOVES = ("none", "bob", "float", "sway", "shake", "nod", "pulse", "walk-left", "walk-right", "spin")
@@ -46,6 +53,47 @@ def num(where, v, lo, hi):
         fail(f"{where} phải là số từ {lo} tới {hi}")
 
 
+def check_opener(sb, sc, draws):
+    """10 câu hook + cảnh opener dựng từ câu được chọn."""
+    # --lenient (lần thử cuối của job hằng ngày): lệch quy tắc nhỏ chỉ cảnh báo, để ngày nào cũng có video
+    soft = (lambda m: print(f"  (bỏ qua: {m})", flush=True)) if "--lenient" in sys.argv else fail
+    hooks = sb.get("hooks")
+    if not isinstance(hooks, list) or not hooks:
+        fail("thiếu danh sách 'hooks'")
+    if len(hooks) != 10:
+        soft("'hooks' phải là danh sách đúng 10 câu hook")
+    for n, h in enumerate(hooks, 1):
+        if not isinstance(h, dict) or not all(isinstance(h.get(k), str) and h[k].strip() for k in ("text", "pattern", "visual")):
+            fail(f"hook {n}: cần 'text', 'pattern', 'visual'")
+        if len(h["text"].split()) > OPENER_WORDS:
+            soft(f"hook {n}: tối đa {OPENER_WORDS} chữ: {h['text']}")
+        if h["pattern"] not in PATTERNS:
+            soft(f"hook {n}: pattern là một trong {', '.join(PATTERNS)}")
+        if any(f in h["text"].lower() for f in FILLER):
+            soft(f"hook {n}: câu mở sáo rỗng: {h['text']}")
+    if len({h["pattern"] for h in hooks}) < 5:
+        soft("10 câu hook phải trộn ít nhất 5 kiểu (pattern) khác nhau")
+    pick = sb.get("hook_pick")
+    if not isinstance(pick, int) or isinstance(pick, bool) or not 1 <= pick <= len(hooks):
+        fail("'hook_pick' là số thứ tự (1–10) của câu hook được chọn")
+    o = sc["opener"]
+    if not isinstance(o, dict) or o.get("actor") not in draws:
+        fail("opener.actor phải là id một hình trong drawings")
+    if o.get("prop") is not None and o["prop"] not in draws:
+        fail("opener.prop phải là id một hình trong drawings")
+    if o.get("backdrop") not in BACKDROPS[sb["style"]]:
+        fail(f"opener.backdrop với {sb['style']} là một trong {', '.join(BACKDROPS[sb['style']])}")
+    beats = sc.get("beats") or []
+    if len(beats) != 1 or not isinstance(beats[0], dict) or not isinstance(beats[0].get("say"), str):
+        fail("cảnh opener có đúng 1 beat với 'say' là câu hook được chọn")
+    o["text"] = hooks[pick - 1]["text"].strip()  # chữ trên khung hình luôn là câu được chọn
+    if not re.search(r"\d", o["text"]):
+        beats[0]["say"] = o["text"]  # có số thì giữ 'say' viết số bằng chữ
+    if M.syllables(beats[0]["say"]) > 15:
+        fail(f"câu hook dài quá để đọc dưới {OPENER_MAX:g} giây: {beats[0]['say']}")
+    beats[0]["pause"] = 0.4
+
+
 def load(path):
     sb = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
     for key in ("style", "term", "slug", "caption", "drawings", "scenes"):
@@ -54,16 +102,22 @@ def load(path):
     if sb["style"] not in STYLES:
         fail("'style' phải là B1, B2 hoặc B3")
     draws, scenes = sb["drawings"], sb["scenes"]
-    if not isinstance(draws, dict) or not 3 <= len(draws) <= 14:
-        fail("'drawings' phải là object 3–14 hình SVG")
+    if not isinstance(draws, dict) or not 3 <= len(draws) <= 20:
+        fail("'drawings' phải là object 3–20 hình SVG")
     for did, q in draws.items():
         check_svg(did, q)
-    if not 5 <= len(scenes) <= 10:
-        fail("cần 5–10 cảnh")
-    # cảnh mở đầu: đúng 1 beat là câu hook cố định
-    hook = scenes[0]
+    if not 5 <= len(scenes) <= 12:
+        fail("cần 5–12 cảnh")
+    # cảnh 1: hook 3 giây (opener); storyboard cũ chưa có thì chỉ chạy được với --lenient
+    op = 1 if "opener" in scenes[0] else 0
+    if op:
+        check_opener(sb, scenes[0], draws)
+    elif "--lenient" not in sys.argv:
+        fail("cảnh 1 phải là cảnh hook 3 giây (có object 'opener')")
+    # cảnh kế tiếp: đúng 1 beat là câu cố định của kênh
+    hook = scenes[op]
     if not isinstance(hook.get("hook"), dict) or len(hook.get("beats") or []) != 1:
-        fail("cảnh 1 là cảnh hook: có object 'hook' và đúng 1 beat (câu mở đầu cố định)")
+        fail("ngay sau opener là cảnh hook: có object 'hook' và đúng 1 beat (câu cố định)")
     h = hook["hook"]
     for k in ("actor", "pop"):
         if h.get(k) not in draws:
@@ -81,6 +135,8 @@ def load(path):
     last = scenes[-1]
     if not last.get("outro") or len(last.get("beats") or []) != 1:
         fail("cảnh cuối có \"outro\": true và đúng 1 beat")
+    if last.get("actor") is not None and last["actor"] not in draws:
+        fail("outro.actor phải là id một hình trong drawings")
     words = 0
     for i, sc in enumerate(scenes, 1):
         beats = sc.get("beats") or []
@@ -97,7 +153,7 @@ def load(path):
                 fail(f"cảnh {i}: B1 là nền trắng, không dùng 'bg'")
             if sc["bg"] not in draws:
                 fail(f"cảnh {i}: bg phải là id một hình trong drawings")
-        if i == 1 or sc.get("outro"):
+        if i <= op + 1 or sc.get("outro"):
             continue
         items = sc.get("items")
         if not isinstance(items, list) or not 1 <= len(items) <= 8:
@@ -166,11 +222,20 @@ def main():
         print(f"Tạo giọng đọc ({M.VOICE})…", flush=True)
         beats, speech_end = M.voice(sb, out, lead=0)
         timing.write_text(json.dumps({"beats": [[b["_start"], b["_dur"], b["_segs"]] for _, b in beats], "end": speech_end}, ensure_ascii=False), encoding="utf-8")
-    hook_dur = beats[0][1]["_dur"]
+    op = 1 if "opener" in sb["scenes"][0] else 0
+    if op:
+        d = beats[0][1]["_dur"]
+        print(f"Hook 3 giây: {M.r(d)} s – {beats[0][1]['say']}", flush=True)
+        if d > OPENER_MAX and "--lenient" not in sys.argv:
+            fail(f"câu hook đọc mất {M.r(d)} giây, phải dưới {OPENER_MAX:g} giây; chọn hoặc viết câu ngắn hơn: {beats[0][1]['say']}")
+    hook_dur = beats[op][1]["_dur"]
     if hook_dur > HOOK_MAX and "--lenient" not in sys.argv:
-        fail(f"câu hook đọc mất {M.r(hook_dur)} giây, phải dưới {HOOK_MAX} giây. Rút gọn tên thuật ngữ trong câu: {beats[0][1]['say']}")
+        fail(f"câu hook đọc mất {M.r(hook_dur)} giây, phải dưới {HOOK_MAX} giây. Rút gọn tên thuật ngữ trong câu: {beats[op][1]['say']}")
     print(f"Dựng hình kiểu {sb['style']} (renderer Code Engine)…", flush=True)
-    res = subprocess.run(["node", str(HERE / "stickman.mjs"), str(out)])
+    peek = "--peek" in sys.argv
+    res = subprocess.run(["node", str(HERE / "stickman.mjs"), str(out)] + (["--peek"] if peek else []))
+    if peek:
+        sys.exit(res.returncode)
     if res.returncode == 2:
         sys.exit(2)
     if res.returncode != 0 or not (out / "video.mp4").exists():

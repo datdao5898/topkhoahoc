@@ -96,6 +96,7 @@ function wordTimes(bt) {
 }
 const captions = [];
 for (const bt of beats) {
+  if (sb.scenes[bt.si].opener) continue; // câu hook đã là chữ to trên khung hình
   const words = wordTimes(bt);
   let group = [];
   const flush = () => { if (group.length) captions.push({start: group[0].s, end: group.at(-1).e, text: group.map(g => g.w).join(' ')}); group = []; };
@@ -122,7 +123,12 @@ const maxW = {};
 const need = (id, w) => { maxW[id] = Math.max(maxW[id] || 0, w); };
 const bgIds = new Set(sb.scenes.map(s => s.bg).filter(Boolean));
 for (const sc of sb.scenes) for (const it of sc.items || []) if (it.draw) need(it.draw, it.w);
-need(sb.scenes[0].hook.actor, 700); need(sb.scenes[0].hook.pop, 380);
+const HOOK = sb.scenes.find(s => s.hook).hook;
+need(HOOK.actor, 700); need(HOOK.pop, 380);
+for (const s of sb.scenes) {
+  if (s.opener) { need(s.opener.actor, 900); if (s.opener.prop) need(s.opener.prop, 560); }
+  if (s.outro && s.actor) need(s.actor, 500);
+}
 const art = {};
 for (const [id, svg] of Object.entries(sb.drawings)) {
   const file = path.join(proj, 'art', `${id}.png`);
@@ -138,6 +144,26 @@ for (const [id, svg] of Object.entries(sb.drawings)) {
   const m = await sharp(file).metadata();
   art[id] = {path: `art/${id}.png`, aspect: m.height / m.width};
 }
+
+// ---------- nền rực của cảnh hook 3 giây ----------
+// vang / do: tia nắng; xanh: vệt tốc độ; toi: đèn sân khấu rọi. [nền, vệt, màu chữ]
+const BACKDROP = style === 'B3'
+  ? {toi: ['#0f1113', '#24282d', '#ffffff'], do: ['#7d161b', '#96232a', '#ffffff']}
+  : {vang: ['#f0c04f', '#f8dd8f', LOOK.ink], do: ['#c8634a', '#d9795d', '#fff6e2'], xanh: ['#9fbfca', '#b9d3db', LOOK.ink], toi: ['#2f3e4e', '#46586a', '#fff6e2']};
+async function drawBackdrop(name) {
+  const [base, line] = BACKDROP[name];
+  let body = '';
+  if (name === 'xanh') body = [[760, 420, 110], [1180, 860, 60], [1520, 1200, 150]].map(([a, b, h]) => `<path d='M-60 ${a} L1140 ${b} V${b + h} L-60 ${a + h} Z' fill='${line}'/>`).join('')
+    + `<path d='M40 700 L260 640 M820 560 L1040 500 M30 1330 L200 1284 M860 1240 L1050 1190 M60 1000 L170 970 M900 860 L1040 822' stroke='#ffffff' stroke-width='12' stroke-linecap='round'/>`;
+  else if (name === 'toi') body = `<path d='M540 -100 L-80 1560 H1160 Z' fill='${line}'/>` + (style === 'B3' ? `<ellipse cx='540' cy='1400' rx='560' ry='130' fill='#343a41'/>`
+    : `<ellipse cx='540' cy='1330' rx='620' ry='230' fill='#e8d9b5'/><ellipse cx='540' cy='1130' rx='500' ry='400' fill='#e8d9b5'/>`);
+  else for (let i = 0; i < 16; i++) {
+    const p = a => `${Math.round(540 + 1900 * Math.cos(a))} ${Math.round(1000 + 1900 * Math.sin(a))}`, a = 2 * Math.PI * i / 16;
+    body += `<path d='M540 1000 L${p(a)} L${p(a + Math.PI / 16)} Z' fill='${line}'/>`;
+  }
+  await sharp(Buffer.from(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1080 1920'><rect width='1080' height='1920' fill='${base}'/>${body}</svg>`)).resize(W, H).png().toFile(path.join(proj, 'art', 'backdrop.png'));
+}
+if (sb.scenes[0].opener) await drawBackdrop(sb.scenes[0].opener.backdrop);
 
 // ---------- bố cục ----------
 // Sân khấu 1000×1400 → mặt phẳng thiết kế, chừa lề trong vùng an toàn dọc của skill
@@ -177,6 +203,7 @@ function fitStage(l, span, top = STAGE.y0) {
     const cx = (e.x0 + e.x1) / 2, cy = (e.y0 + e.y1) / 2;
     const adj = o => {
       if (o.w !== undefined) o.w *= f;
+      if (o.h !== undefined) o.h *= f; // thiếu dòng này thì hình quá khổ bị thu nhỏ lặp lại 4 lần
       if (o.x !== undefined) o.x = cx + (o.x - cx) * f + dx;
       if (o.y !== undefined) o.y = cy + (o.y - cy) * f + dy;
     };
@@ -300,7 +327,35 @@ for (const [si, sc] of sb.scenes.entries()) {
     layers.push({id, type: 'image', path: art[sc.bg].path, x: 0, y: 0, w: 1280, h: PLANE_H, from: 0, to: r2(span)});
     background.push(id);
   }
-  if (si === 0) {
+  if (sc.opener) {
+    // Hook 3 giây: nền rực phủ kín, cả câu hook chữ thật to ngay khung hình đầu, nhân vật phóng đại đập vào khung.
+    const o = sc.opener, id = nid('bg'), why = 'Hình minh hoạ câu hook, đập vào khung rồi nhún';
+    layers.push({id, type: 'image', path: 'art/backdrop.png', x: 0, y: 0, w: 1280, h: PLANE_H, from: 0, to: r2(span)});
+    background.push(id);
+    const t = fitText(o.text, 640, my(0) + 40, 168, BACKDROP[o.backdrop][2], 0, span, 3);
+    place(t.layer, t.box, 'information', 'Câu hook đọc được khi tắt tiếng');
+    top = t.box.y1 + 20;
+    const mid = ((top + STAGE.y1) / 2 - OY) / SY;
+    const slam = (l, at) => {
+      l.keys = [{t: r2(at), scaleX: 0.7, scaleY: 0.7}, {t: r2(at + 0.12), scaleX: 1.08, scaleY: 1.08}, {t: r2(at + 0.24), scaleX: 1, scaleY: 1}];
+      let i = 0;
+      for (let k = at + 0.28; k < Math.min(span - 0.1, at + 0.7); k += 0.07, i++) l.keys.push({t: r2(k), x: l.x + (i % 2 ? 12 : -12)});
+      l.keys.push({t: r2(Math.min(span - 0.05, at + 0.76)), x: l.x});
+      for (let k = at + 1.1, j = 0; k < span - 0.05; k += 0.35, j++) l.keys.push({t: r2(k), y: l.y + (j % 2 ? 0 : -14)});
+      l.motion = {role: 'actor', reason: why};
+    };
+    const a = imageLayer(nid('actor'), o.actor, mx(o.prop ? 280 : 500), my(mid), (o.prop ? 540 : 860) * SX, 0, span, 'none', 'none', 'actor', why);
+    if (o.prop) { const cap = (STAGE.y1 - top) * 0.92 / art[o.actor].aspect; if (a.w > cap) Object.assign(a, {x: a.x + (a.w - cap) / 2, w: cap, h: cap * art[o.actor].aspect, pivotX: cap / 2, pivotY: cap * art[o.actor].aspect / 2, y: my(mid) - cap * art[o.actor].aspect / 2}); }
+    slam(a, 0);
+    placeImage(a, 'actor', 'Nhân vật phóng đại diễn câu hook');
+    addSfx(start + 0.05, 'pop', 0.3);
+    if (o.prop) {
+      const at = Math.min(0.9, span * 0.35), p = imageLayer(nid('prop'), o.prop, mx(745), my(mid), 470 * SX, at, span, 'none', 'none', 'prop', why);
+      slam(p, at);
+      placeImage(p, 'prop', 'Vế thứ hai của câu hook');
+      addSfx(start + at + 0.03, 'tap', 0.3);
+    }
+  } else if (sc.hook) {
     // Cảnh hook: dòng cố định + tên thuật ngữ to + nhân vật phản ứng mạnh + vật lạ bay vào (giây 0,5) + câu chọc tò mò.
     const h = sc.hook, side = h.side || 'right', dir = side === 'right' ? 1 : -1;
     const kick = fitText(style === 'B3' ? 'MỖI NGÀY MỘT THUẬT NGỮ TRENDING' : 'Mỗi ngày một thuật ngữ trending', 640, my(0), 52, LOOK.accent, 0, span, 1);
@@ -325,21 +380,22 @@ for (const [si, sc] of sb.scenes.entries()) {
     const actorBottom = Math.max(...layers.filter(l => l.type === 'image').map(l => envelope({...l, aspect: l.h / l.w}, span).y1));
     const label = fitText(h.label, 640, Math.min(actorBottom + 18 + 76 * 0.38, SAFE.y1 - 76 * 1.3), 76, LOOK.accent, Math.min(span - 0.3, 1.0), span, 1);
     place(label.layer, label.box, 'information', 'Câu chọc tò mò');
-    addSfx(0.05, 'pop', 0.2); addSfx(0.55, 'tap', 0.3); addSfx(0.68, 'pop', 0.28); addSfx(1.0, 'paper', 0.18);
+    addSfx(start + 0.05, 'pop', 0.2); addSfx(start + 0.55, 'tap', 0.3); addSfx(start + 0.68, 'pop', 0.28); addSfx(start + 1.0, 'paper', 0.18);
   } else if (sc.outro) {
-    const hook = sb.scenes[0].hook;
     const kick = fitText(style === 'B3' ? 'MỖI NGÀY MỘT THUẬT NGỮ TRENDING' : 'Mỗi ngày một thuật ngữ trending', 640, my(0), 52, LOOK.accent, 0, span, 1);
     place(kick.layer, kick.box, 'information', 'Dòng cố định của kênh');
     const name = fitText(sb.term.toUpperCase(), 640, kick.box.y1 + 18, 150, LOOK.ink, 0, span, 2);
     place(name.layer, name.box, 'information', 'Nhắc lại tên thuật ngữ');
     top = name.box.y1 + 16;
-    const actor = imageLayer(nid('actor'), hook.actor, mx(500), my(760), 500 * SX, 0, span, 'pop', 'bob', 'actor', 'Nhân vật chào tạm biệt');
+    // Vừa khít giữa tên thuật ngữ và địa chỉ web, không che chữ.
+    const who = sc.actor || HOOK.actor, room = my(1170) - 40 - top, w = Math.min(500 * SX, (room - 24) / art[who].aspect);
+    const actor = imageLayer(nid('actor'), who, mx(500), top + room / 2, w, 0, span, 'pop', 'bob', 'actor', 'Nhân vật chào tạm biệt');
     placeImage(actor, 'actor', 'Nhân vật mở đầu quay lại ở cảnh cuối');
     const site = fitText('topkhoahoc.online', 640, my(1170), 84, LOOK.accent, 0.3, span, 1);
     place(site.layer, site.box, 'information', 'Địa chỉ đọc bài đầy đủ');
     const ul = underlineLayer(nid('ul'), [(site.box.x0 - OX) / SX, (site.box.y1 - OY) / SY + 4, (site.box.x1 - site.box.x0) / SX], 0.6, span, LOOK.accent);
     place(ul.layer, ul.box, 'information', 'Gạch chân địa chỉ');
-    addSfx(0.05, 'chime', 0.18);
+    addSfx(start + 0.05, 'chime', 0.18);
   } else {
     let lastSfxBeat = -1;
     if (sc.title) {

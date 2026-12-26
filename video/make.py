@@ -153,7 +153,7 @@ def voice(sb, out, lead=0.3):
             parts.append((cut, d))
             t += d
             if k + 1 < len(ps):
-                g = PAUSE.get(end_mark(p), 0.2)
+                g = PAUSE.get(end_mark(p), 0.2) * b.get("pause", 1)
                 parts.append((None, g))
                 t += g
         last = n + 1 == len(beats) or beats[n + 1][0] != si
