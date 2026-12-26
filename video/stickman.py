@@ -1,4 +1,4 @@
-"""Video thuật ngữ kiểu người que Code Engine (B1 / B2 / B3) của skill directing-stickman-videos.
+"""Video thuật ngữ kiểu người que Code Engine (B1 / B2 / B3, và B9 vẽ bảng trắng) của skill directing-stickman-videos.
 
 Từ 2026-12-22 (theo yêu cầu anh David) đây là kiểu dựng mặc định của video thuật ngữ hằng ngày;
 Claude tự chọn B1 / B2 / B3 hợp với từng thuật ngữ (ghi ở "style" trong storyboard).
@@ -26,7 +26,7 @@ OPENER_WORDS = 12
 PATTERNS = ("cau-hoi", "su-that-bat-ngo", "canh-bao", "truoc-sau", "to-mo", "noi-thang")
 BACKDROPS = {"B1": ("vang", "do", "xanh", "toi"), "B2": ("vang", "do", "xanh", "toi"), "B3": ("toi", "do")}
 FILLER = ("trong video này", "xin chào", "chào mừng", "chào các bạn", "hôm nay mình sẽ", "bạn có biết")
-STYLES = ("B1", "B2", "B3")
+STYLES = ("B1", "B2", "B3", "B9")  # B9 (từ 2026-12-27): vẽ bảng trắng, dựng bằng video/whiteboard.py + whiteboard.mjs
 ENTERS = ("none", "pop", "fade", "drop", "rise", "from-left", "from-right", "draw")
 MOVES = ("none", "bob", "float", "sway", "shake", "nod", "pulse", "walk-left", "walk-right", "spin")
 HERE = pathlib.Path(__file__).parent
@@ -81,7 +81,11 @@ def check_opener(sb, sc, draws):
         fail("opener.actor phải là id một hình trong drawings")
     if o.get("prop") is not None and o["prop"] not in draws:
         fail("opener.prop phải là id một hình trong drawings")
-    if o.get("backdrop") not in BACKDROPS[sb["style"]]:
+    if sb["style"] == "B9":  # bảng trắng: không có nền rực; "mark" là cụm chữ trong câu hook được viết màu đỏ
+        if o.get("mark") is not None and (not isinstance(o["mark"], str) or o["mark"].lower() not in hooks[pick - 1]["text"].lower()):
+            soft("opener.mark phải là một cụm chữ nằm trong câu hook được chọn")
+            o.pop("mark")
+    elif o.get("backdrop") not in BACKDROPS[sb["style"]]:
         fail(f"opener.backdrop với {sb['style']} là một trong {', '.join(BACKDROPS[sb['style']])}")
     beats = sc.get("beats") or []
     if len(beats) != 1 or not isinstance(beats[0], dict) or not isinstance(beats[0].get("say"), str):
@@ -100,7 +104,7 @@ def load(path):
         if not sb.get(key):
             fail(f"thiếu '{key}'")
     if sb["style"] not in STYLES:
-        fail("'style' phải là B1, B2 hoặc B3")
+        fail("'style' phải là B1, B2, B3 hoặc B9")
     draws, scenes = sb["drawings"], sb["scenes"]
     if not isinstance(draws, dict) or not 3 <= len(draws) <= 20:
         fail("'drawings' phải là object 3–20 hình SVG")
@@ -137,7 +141,7 @@ def load(path):
         fail("cảnh cuối có \"outro\": true và đúng 1 beat")
     if last.get("actor") is not None and last["actor"] not in draws:
         fail("outro.actor phải là id một hình trong drawings")
-    words = 0
+    words = drags = 0
     for i, sc in enumerate(scenes, 1):
         beats = sc.get("beats") or []
         if not 1 <= len(beats) <= 4:
@@ -149,8 +153,8 @@ def load(path):
                 fail(f"cảnh {i}: câu dài quá (tối đa ~30 chữ): {b['say'][:60]}…")
             words += len(b["say"].split())
         if sc.get("bg") is not None:
-            if sb["style"] == "B1":
-                fail(f"cảnh {i}: B1 là nền trắng, không dùng 'bg'")
+            if sb["style"] in ("B1", "B9"):
+                fail(f"cảnh {i}: {sb['style']} là nền trắng, không dùng 'bg'")
             if sc["bg"] not in draws:
                 fail(f"cảnh {i}: bg phải là id một hình trong drawings")
         if i <= op + 1 or sc.get("outro"):
@@ -169,6 +173,13 @@ def load(path):
                 fail(f"{where}: 'beat' là số thứ tự beat (0–{len(beats) - 1}) lúc item hiện ra")
             if "until" in it and (not isinstance(it["until"], int) or not beat <= it["until"] < len(beats)):
                 fail(f"{where}: 'until' là beat cuối còn hiện item (≥ beat)")
+            if it.get("drag") is not None and sb["style"] == "B9":
+                d = it["drag"]
+                if not isinstance(d, dict) or not isinstance(d.get("beat"), int) or not beat < d["beat"] <= it.get("until", len(beats) - 1):
+                    fail(f"{where}: drag là {{\"beat\", \"x\", \"y\"}}, beat phải sau lúc item hiện ra")
+                num(f"{where}.drag.x", d.get("x"), 0, 1000)
+                num(f"{where}.drag.y", d.get("y"), 0, 1400)
+                drags += 1
             if "draw" in it:
                 if it["draw"] not in draws:
                     fail(f"{where}: draw '{it['draw']}' không có trong drawings")
@@ -179,7 +190,7 @@ def load(path):
                     fail(f"{where}: enter là một trong {', '.join(ENTERS[:-1])}")
                 if it.get("move", "none") not in MOVES:
                     fail(f"{where}: move là một trong {', '.join(MOVES)}")
-                if it.get("move", "none") != "none" and beat == 0:
+                if sb["style"] == "B9" or it.get("move", "none") != "none" and beat == 0:
                     moving = True
             elif "text" in it:
                 if not isinstance(it["text"], str) or not 1 <= len(it["text"]) <= 60:
@@ -198,6 +209,8 @@ def load(path):
                     fail(f"{where}: underline là [x, y, độ dài]")
         if not moving:
             fail(f"cảnh {i}: cần ít nhất một hình hiện từ beat 0 có 'move' (người/vật phải luôn chuyển động)")
+    if sb["style"] == "B9" and not drags and "--lenient" not in sys.argv:
+        fail("B9 cần ít nhất một item có 'drag' (chọn hình đã vẽ rồi kéo sang chỗ mới, có ý nghĩa với câu đọc)")
     if words < 140 and "--lenient" not in sys.argv:
         fail(f"kịch bản ngắn quá ({words} chữ, cần khoảng 170–230)")
     return sb
@@ -231,8 +244,15 @@ def main():
     hook_dur = beats[op][1]["_dur"]
     if hook_dur > HOOK_MAX and "--lenient" not in sys.argv:
         fail(f"câu hook đọc mất {M.r(hook_dur)} giây, phải dưới {HOOK_MAX} giây. Rút gọn tên thuật ngữ trong câu: {beats[op][1]['say']}")
-    print(f"Dựng hình kiểu {sb['style']} (renderer Code Engine)…", flush=True)
+    print(f"Dựng hình kiểu {sb['style']}…", flush=True)
     peek = "--peek" in sys.argv
+    if sb["style"] == "B9":
+        import whiteboard
+        end = json.loads(timing.read_text(encoding="utf-8"))["end"]
+        code = whiteboard.build(sb, out, beats, end, peek, "--lenient" in sys.argv)
+        if code == 0 and not peek:
+            print(f"OK: {out / 'video.mp4'}")
+        sys.exit(code)
     res = subprocess.run(["node", str(HERE / "stickman.mjs"), str(out)] + (["--peek"] if peek else []))
     if peek:
         sys.exit(res.returncode)

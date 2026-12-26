@@ -1,7 +1,7 @@
-# Viết storyboard video cho thuật ngữ (kiểu người que Code Engine B1 / B2 / B3)
+# Viết storyboard video cho thuật ngữ (kiểu người que Code Engine B1 / B2 / B3 / B9)
 
 Bạn viết kịch bản cho một video dọc 55–80 giây giải thích một thuật ngữ, đăng Facebook Reels / TikTok / YouTube Shorts.
-Giọng đọc nam (VieNeu-TTS "Hải Đăng"). Từ 2026-12-22 video dựng theo **phong cách người que của bộ stickman-video-director, Code Engine** (`video/stickman.py`): nhân vật người que và đồ vật vẽ tay đặt trên một nền đơn giản, chữ viết tay ngắn, phụ đề một dòng phía dưới, người/vật luôn cử động. **Bạn tự chọn 1 trong 3 kiểu B** hợp nhất với thuật ngữ (không cần ai duyệt). Bạn chỉ viết **một file JSON** đúng định dạng dưới đây, không làm gì khác.
+Giọng đọc nam (VieNeu-TTS "Hải Đăng"). Từ 2026-12-22 video dựng theo **phong cách người que của bộ stickman-video-director, Code Engine** (`video/stickman.py`): nhân vật người que và đồ vật vẽ tay đặt trên một nền đơn giản, chữ viết tay ngắn, phụ đề một dòng phía dưới, người/vật luôn cử động. **Bạn tự chọn 1 trong 4 kiểu B** hợp nhất với thuật ngữ (không cần ai duyệt). Bạn chỉ viết **một file JSON** đúng định dạng dưới đây, không làm gì khác.
 
 (Kiểu Vox cũ: `scripts/daily-video-prompt-vox.md` + `video/vox.py`, chỉ chạy tay.)
 
@@ -12,10 +12,11 @@ Giọng đọc nam (VieNeu-TTS "Hải Đăng"). Từ 2026-12-22 video dựng the
 | `B1` · Minimal Line Art | Nền trắng có lưới mờ. Người que nét mực đen mảnh, đầu tròn rỗng, mặt biểu cảm đơn giản. Đồ vật vẽ tay kiểu bút sáp, ít màu; nhấn bằng **đỏ** `#EC4338`. Chữ viết tay đen, chữ quan trọng màu đỏ. Không nền cảnh. | Khái niệm, công nghệ, mạng xã hội, kinh tế, tâm lý dạng "giải thích một ý" không cần bối cảnh |
 | `B2` · Colorful Hand-Drawn | Nền giấy ấm. **Cảnh màu đời thường** (tường, sàn gỗ, cửa, bàn, giường) tông dịu: đất nung `#b9533b`, xanh xám `#3f5a73`, kem `#e8d9b5`, ô liu `#7a8b5a`, nâu `#8a5a3c`; nét mực nâu đen `#2b2622` mảnh. Người que đầu tròn trắng, mắt chấm. | Thói quen, đời sống, cảm xúc, quan hệ, công sở, giấc ngủ, chuyện "ai cũng từng gặp" |
 | `B3` · Retro TV | Nền tối như màn hình TV cũ có scanline. Người và đồ vật là **khối trắng / xám phát sáng** (`#f2f2f2`, `#9aa0a6`, `#5f6368`), nhấn **đỏ** `#e0383e` rất tiết kiệm. Chữ trắng in hoa. | Chuyện lạ, bí ẩn, mặt tối của mạng, lừa đảo, thuyết âm mưu, chuyện hơi rùng rợn hay "sự thật ít ai biết" |
+| `B9` · Vẽ bảng trắng | Nền trắng trơn. **Từng nét bút mọc ra theo lời đọc**, mỗi lúc một nét: người que, đồ vật, chữ viết tay, mũi tên. Chỉ đen, xám và **đỏ** `#B82924` để nhấn. Có thao tác chọn hình rồi kéo sang chỗ khác. Hình tích dần thành một sơ đồ. | Giải thích **quan hệ nhân quả, quy trình, so sánh trước / sau, vòng lặp, hiệu ứng tâm lý, thiên kiến**: chuyện "vẽ ra mới hiểu" |
 
-- **Chọn theo kịch bản, không theo khuôn:** viết xong lời đọc rồi mới chọn kiểu. Hỏi: phần lớn các câu diễn ra ở đâu? Có nơi chốn đời thường (lớp học, văn phòng, quán xá, phòng ngủ) → B2. Là ý niệm, so sánh, sơ đồ → B1. Có cảm giác lạ, rợn, bị lừa → B3. Không có kiểu mặc định.
+- **Chọn theo kịch bản, không theo khuôn:** viết xong lời đọc rồi mới chọn kiểu. Hỏi: phần lớn các câu diễn ra ở đâu? Có nơi chốn đời thường (lớp học, văn phòng, quán xá, phòng ngủ) → B2. Là từ lóng, trào lưu, ý niệm kể bằng nhân vật và đồ vật → B1. Có cơ chế A dẫn tới B, các bước, vòng lặp, cần vẽ sơ đồ → B9. Có cảm giác lạ, rợn, bị lừa → B3. Không có kiểu mặc định.
 - Đổi kiểu cho đa dạng: xem trường `style` trong 5 storyboard mới nhất ở `logs/video/` (file `.json`); nếu cả 3 bài gần nhất cùng một kiểu thì chỉ chọn lại kiểu đó khi thật sự hợp hơn hẳn.
-- Ghi vào `style_reason`: vì sao kiểu này hợp với kịch bản, và vì sao không chọn hai kiểu kia.
+- Ghi vào `style_reason`: vì sao kiểu này hợp với kịch bản, và vì sao không chọn các kiểu kia. Chọn B9 thì đọc thêm mục **Riêng cho B9** ở dưới.
 - **Mọi hình trong video vẽ theo đúng kiểu đã chọn** (bảng màu, độ dày nét, cách vẽ người).
 
 ## Nguồn
@@ -66,7 +67,7 @@ Mỗi câu kèm `visual`: người xem thấy gì ở khung hình đầu tiên.
 `{ "opener": { "actor": "d1", "prop": "d2", "backdrop": "toi" }, "beats": [ { "say": "câu hook được chọn" } ] }`
 
 - `actor`: nhân vật / vật chính diễn đúng `visual`, vẽ to, biểu cảm phóng đại. `prop` (tuỳ chọn): hình thứ hai đập vào bên phải sau gần 1 giây, dành cho kiểu trước / sau hoặc vật bị lộ. Đừng vẽ chữ của câu hook vào hình: máy tự đặt cả câu thật to ở trên.
-- `backdrop`: nền rực phủ kín khung, máy tự vẽ. B1/B2: `vang` (tia nắng, hào hứng), `do` (tia đỏ cam, cảnh báo), `xanh` (vệt tốc độ, bất ngờ), `toi` (đèn sân khấu rọi, buồn / hối hận). B3: `toi` hoặc `do`.
+- `backdrop` (bỏ qua nếu là B9): nền rực phủ kín khung, máy tự vẽ. B1/B2: `vang` (tia nắng, hào hứng), `do` (tia đỏ cam, cảnh báo), `xanh` (vệt tốc độ, bất ngờ), `toi` (đèn sân khấu rọi, buồn / hối hận). B3: `toi` hoặc `do`.
 - `say` chép y nguyên câu được chọn. Câu có số thì viết số bằng chữ trong `say`.
 - Cảnh này không có phụ đề (câu hook đã là chữ to). Các cảnh sau làm như bình thường.
 
@@ -131,7 +132,7 @@ Mỗi cảnh giữa là **một khung hình người que** do bạn sắp đặt
 - **Luật chuyển động (máy kiểm tra):** mỗi cảnh giữa có **ít nhất một hình hiện từ beat 0 có `move` khác `none`** (thường là nhân vật chính), để khung hình không bao giờ đứng yên quá 2,5 giây.
 - Bố cục rõ, **một ý mỗi khung**: một nhân vật chính **to** (w 440–600; người que bé tí trông trống trải) + 1–3 đồ vật/nhãn chữ minh hoạ đúng câu đang đọc. Để khoảng trống, không chồng hình lên nhau, không rải chữ khắp nơi. Chữ trên hình là **từ khoá**, không chép lại câu đọc. Người que đứng thì cao gần gấp đôi bề ngang (w 450 ≈ cao 850): đặt chữ vào **khoảng trống** bên cạnh hoặc dưới chân, các chữ cách nhau ≥ 120 theo chiều dọc (máy chỉ dời chữ khi lỡ đè, kết quả không đẹp bằng tự đặt đúng).
 - Cảnh có thể kể bằng **trạng thái trước / sau** (hình A `until: 0`, hình B `beat: 1` cùng chỗ), **so sánh trái / phải**, **chuỗi nguyên nhân → kết quả bằng mũi tên**, **danh sách 2–3 thẻ hiện lần lượt** theo beat, **mốc thời gian** (chữ năm + mũi tên).
-- `bg` (chỉ **B2 / B3**, tuỳ chọn): id một hình làm **nền cảnh phủ kín khung** (tường + sàn, phòng ngủ, văn phòng, đường phố đêm…), vẽ khổ `viewBox='0 0 1080 1920'`. Phần dưới cùng (y > 1650) là chỗ phụ đề: vẽ sàn/mặt bàn đơn giản ở đó. Sân khấu 1000×1400 nằm trong khoảng x 105–907, y 200–1356 của nền này. **Dải trên cùng (y < 360) để trơn** (chỉ màu tường / trời), không vẽ cửa sổ, tranh, đèn, kệ ở đó vì tiêu đề nằm đè lên; đồ trang trí đặt ở giữa hoặc hai bên thấp hơn. B2 nên có `bg` ở phần lớn cảnh; B3 dùng `bg` ít thôi (nền tối sẵn rồi). **B1 không có `bg`.**
+- `bg` (chỉ **B2 / B3**, tuỳ chọn): id một hình làm **nền cảnh phủ kín khung** (tường + sàn, phòng ngủ, văn phòng, đường phố đêm…), vẽ khổ `viewBox='0 0 1080 1920'`. Phần dưới cùng (y > 1650) là chỗ phụ đề: vẽ sàn/mặt bàn đơn giản ở đó. Sân khấu 1000×1400 nằm trong khoảng x 105–907, y 200–1356 của nền này. **Dải trên cùng (y < 360) để trơn** (chỉ màu tường / trời), không vẽ cửa sổ, tranh, đèn, kệ ở đó vì tiêu đề nằm đè lên; đồ trang trí đặt ở giữa hoặc hai bên thấp hơn. B2 nên có `bg` ở phần lớn cảnh; B3 dùng `bg` ít thôi (nền tối sẵn rồi). **B1 và B9 không có `bg`.**
 
 ### Hình vẽ (`drawings`): tự vẽ bằng SVG
 
@@ -146,6 +147,17 @@ Không tìm ảnh trên mạng. Mỗi hình là **một chuỗi SVG bạn tự v
 - Tư thế phải **diễn đúng câu đọc**: ôm đầu, chỉ tay, nhún vai, cầm điện thoại, ngồi ghế, chạy… Tay nối với thân, vật nằm trong tay, chân chạm đất. Tính toạ độ cẩn thận.
 - Hạn chế chữ trong hình (nếu cần: số hoặc 1–2 từ, `font-family='Arial'`, `font-weight='bold'`). Chữ tiếng Việt thì dùng item `text` thay vì viết trong SVG.
 - Mỗi hình tối đa ~10.000 ký tự. Được dùng `path`, `rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon`, `g`, `text`, `defs`, `clipPath`, `transform`. **Không** dùng `script`, `image`, `use`, `foreignObject`, link hay ảnh ngoài.
+
+### Riêng cho B9 (vẽ bảng trắng)
+
+Dùng chung định dạng ở trên, chỉ khác các điểm sau:
+
+- **Người xem nhìn bút vẽ**, nên thứ tự là câu chuyện: trong mỗi beat, xếp `items` đúng thứ tự muốn vẽ, vật được nhắc trước vẽ trước. Mỗi beat phải có thứ mới để vẽ, đúng với câu đang đọc.
+- **Đừng quá nhiều nét:** mỗi beat tối đa 1 hình lớn (hoặc 2 hình nhỏ) + 1–2 chữ ngắn; cảnh `hook` vẽ cả `actor`, `pop` và `label` trong một câu nên hai hình đó phải thật gọn. Câu ngắn thì vẽ ít. Máy báo lỗi nếu quá dày.
+- **Hình vẽ tối giản:** nét đơn `stroke='#161616'` dày 7–8, `fill='#ffffff'` cho đầu / vật cần che nét phía sau, đỏ `#B82924` cho **một** chi tiết nhấn, xám `#878A90` cho phần phụ. Không dùng màu khác (máy đổi thành trắng), không mảng đen lớn, không tay chân dày. Mỗi hình khoảng 6–20 phần tử SVG, dưới 3.000 ký tự. Vẽ đường cong mềm, hơi lệch như vẽ tay.
+- **Một cảnh là một tấm bảng tích dần:** 2–3 beat cùng xây một sơ đồ (nguyên nhân → mũi tên → kết quả; trước | sau; bước 1, 2, 3). Bố cục dọc, đọc từ trên xuống, chừa chỗ trống cho thứ sẽ vẽ ở beat sau. Giữ hình cũ lại, hạn chế `until` (hình bị chọn rồi xoá).
+- **Bắt buộc có ít nhất 1 (tối đa 3) `drag` trong cả video:** thêm vào item hình hoặc chữ `"drag": {"beat": 1, "x": 240, "y": 700}`: tới beat đó, con trỏ chọn hình rồi kéo tâm hình tới (x, y) mới. Kéo phải **có nghĩa** với câu đọc: dời nhân vật từ "trước" sang "sau", xếp thẻ vào đúng cột, đưa vật lại gần người. `beat` phải lớn hơn beat lúc hình hiện ra; chỗ mới phải trống; đừng vẽ mũi tên dính vào hình sắp bị kéo.
+- `enter`, `move`, `bg`, `backdrop` không dùng. Nên thêm `"mark"` trong `opener`: cụm 1–3 chữ đắt nhất của câu hook, máy viết màu đỏ (vd. `"mark": "mất tên"`).
 
 ## Ví dụ (rút gọn)
 

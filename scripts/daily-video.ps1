@@ -8,7 +8,7 @@
 #   powershell -ExecutionPolicy Bypass -File scripts\daily-video.ps1 -Slug aura -At 20:00   → hẹn đăng 20:00 hôm nay
 #   powershell -ExecutionPolicy Bypass -File scripts\daily-video.ps1 -NoPost            → chỉ dựng video, không đăng
 #   powershell -ExecutionPolicy Bypass -File scripts\daily-video.ps1 -Date 2026-10-20 -DryRun   → làm video, không đăng
-# Các bước (từ 2026-12-22): Claude viết storyboard (scripts/daily-video-prompt.md, tự chọn kiểu B1/B2/B3 của bộ
+# Các bước (từ 2026-12-22): Claude viết storyboard (scripts/daily-video-prompt.md, tự chọn kiểu B1/B2/B3/B9 của bộ
 #           stickman-video-director) → video/stickman.py (giọng VieNeu "Hải Đăng" + video/stickman.mjs render bằng
 #           Code Engine của skill directing-stickman-videos) → scripts/facebook-video.mjs (đăng Reel, ghi logs/facebook-videos.json).
 #           Kiểu Vox cũ (video/vox.py + HyperFrames, prompt scripts/daily-video-prompt-vox.md) chỉ còn chạy tay.
