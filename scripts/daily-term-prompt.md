@@ -4,17 +4,28 @@ Bạn đang chạy tự động (không có người trả lời câu hỏi). Ng
 
 ## 1. Chọn thuật ngữ
 
+### Lịch đặt trước (xem trước tiên)
+
+Nếu hôm nay có trong danh sách này và chưa có bài trùng thì viết đúng chủ đề đó, bỏ qua phần chọn loại bên dưới. Ngày đã qua thì bỏ qua dòng đó.
+
+- 2026-12-31: **Recap 2026** (trào lưu đăng video tổng kết năm; tìm thêm cả “Video Random 2026”).
+- 2027-01-01: **trend AI “đi xem show thời trang”**, chỉ viết nếu còn đạt điều kiện “đang nóng” bên dưới. Không đạt thì chọn như ngày thường.
+
 ### Hôm nay viết loại nào?
 
-Luân phiên hai loại: **trending** và **tâm lý học**. Tìm bài có `date` gần nhất trước hôm nay trong `content/terms/*.md` (bỏ qua bài có `bonus: true`):
+Mục tiêu mỗi tuần khoảng 5 bài **trending** và 2 bài **tâm lý học**. Lấy 6 bài có `date` gần nhất trước hôm nay trong `content/terms/*.md` (bỏ qua bài có `bonus: true` và file `_template.md`), đếm số bài có `category: Tâm lý học`:
 
-- Nếu bài đó có `category: Tâm lý học` thì hôm nay viết **trending**.
-- Ngược lại thì hôm nay viết **tâm lý học**.
+- Có **từ 2 bài tâm lý học trở lên**, hoặc bài gần nhất là tâm lý học: hôm nay viết **trending**.
+- Còn lại: hôm nay tới lượt **tâm lý học**. Nhưng vẫn tìm trend trước: nếu có trend nóng gấp (ít nhất 3 báo/trang khác nhau viết trong 2 ngày gần nhất, hoặc gắn với một dịp mà để qua ngày mai là lỡ) thì viết trending, dời tâm lý học sang hôm sau.
 
 ### Loại trending
 
-- Dùng WebSearch tìm thuật ngữ, tiếng lóng, cụm từ đang **trending trên mạng xã hội Việt Nam** (Facebook, TikTok, Threads, YouTube) trong khoảng 7 ngày gần đây, loại người Việt hay search “… là gì”.
-- Gợi ý truy vấn: `"là gì" trend mạng xã hội`, `từ lóng gen z mới`, `trend tiktok tuần này`, `"là gì mà" hot`. Nên tham khảo Kenh14, VnExpress, Znews, Tuổi Trẻ, Thanh Niên, Know Your Meme, Google Trends.
+- Dùng WebSearch tìm thuật ngữ, tiếng lóng, câu nói, trào lưu đang **nóng ngay lúc này trên mạng xã hội Việt Nam** (Facebook, TikTok, Threads, YouTube), loại người Việt hay search “… là gì”.
+- Gợi ý truy vấn (thêm ngày, tháng hiện tại vào): `trend ... là gì gây sốt mạng xã hội`, `nóng trên mạng tuần qua`, `dân mạng rần rần trend`, `trend tiktok tuần này`, `từ lóng gen z mới`. Nên tham khảo Kenh14, Tuổi Trẻ / Tuổi Trẻ Cười, VTV (“Nóng trên mạng tuần qua”), Thanh Niên, Hoa Học Trò, Znews, Know Your Meme.
+- Lập danh sách ít nhất 5 ứng viên chưa có bài, rồi chọn trend nóng nhất: nhiều nguồn mới nhất, người Việt đang chơi nhiều nhất, còn đang lên chứ chưa nguội.
+- **Điều kiện “đang nóng”, bắt buộc:** ít nhất **2 nguồn khác nhau đăng trong 5 ngày gần nhất** nói về chính trend đó như chuyện đang diễn ra. Mở bài bằng WebFetch để xem ngày đăng thật (URL của nhiều báo Việt cũng có ngày), không đoán. Đưa 2 nguồn này vào `sources`.
+- **Không tính là nguồn “đang nóng”:** bài tổng kết cuối năm, top từ khoá của năm (như Google Year in Search), bài gom “100+ câu nói hot trend”, bài giải nghĩa cũ được cập nhật lại. Không lấy từ lần lượt trong một danh sách như vậy.
+- **Không có trend nào đạt:** viết tâm lý học nếu bài gần nhất không phải tâm lý học. Nếu không thì lấy một trend nổi trong năm chưa có bài, ví dụ: Chị Bờ Vai, khá niche, Gián đáng iu hongg, performative girl, HDPE thì ngon luôn. Trong bài nói rõ trend nổi từ lúc nào, đừng viết như thể mới nổi tuần này.
 
 ### Loại tâm lý học
 
@@ -29,7 +40,7 @@ Luân phiên hai loại: **trending** và **tâm lý học**. Tìm bài có `dat
 
 - **Không trùng bài cũ**: đọc tên file và `aliases` trong `content/terms/*.md`.
 - Tránh: chính trị, tôn giáo nhạy cảm, nội dung 18+, từ mang tính xúc phạm/kỳ thị, tin đồn về người thật chưa kiểm chứng.
-- Nếu không chắc nghĩa của một từ thì chọn từ khác. Thà chọn từ hơi cũ nhưng giải thích đúng.
+- Nếu không chắc nghĩa của một từ thì chọn ứng viên khác cũng đạt điều kiện. Giải thích đúng quan trọng hơn nóng.
 
 ## 2. Tạo file
 
@@ -56,5 +67,6 @@ Lệnh này tạo `content/terms/<slug>.md` từ mẫu `content/terms/_template.
 
 ## 4. Kết thúc
 
+- Trước dòng cuối, in một dòng lý do chọn: loại bài, và với bài trending thì 2 nguồn mới nhất kèm ngày đăng.
 - Chỉ tạo/sửa đúng một file thuật ngữ mới. Không sửa file khác, không chạy git.
 - Dòng cuối cùng in ra: `DONE <slug>`

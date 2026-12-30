@@ -6,7 +6,7 @@ Từ điển thuật ngữ trending (Next.js, nội dung Markdown trong `content
 
 `scripts/daily-term.ps1` làm lần lượt:
 
-1. Viết thuật ngữ, theo hướng dẫn trong `scripts/daily-term-prompt.md`.
+1. Viết thuật ngữ, theo hướng dẫn trong `scripts/daily-term-prompt.md`. Từ 2026-12-31 (theo yêu cầu anh David): khoảng 5 bài trend + 2 bài tâm lý học mỗi tuần; bài trend phải có ít nhất 2 nguồn đăng trong 5 ngày gần nhất, không lấy từ danh sách tổng kết năm. Muốn hẹn chủ đề cho một ngày thì ghi vào mục "Lịch đặt trước" của prompt.
 2. Build, commit rồi push. Vercel tự deploy lên https://topkhoahoc.online.
 3. Làm video dọc cho thuật ngữ rồi **đăng Reel ngay** khi dựng xong lên Facebook Page **"Mỗi ngày một thuật ngữ trending"** (id 1477354225450684), caption có link bài, bằng `scripts/daily-video.ps1` (xem `video/README.md`). Lỗi ở bước này không ảnh hưởng 2 bước trên.
 
