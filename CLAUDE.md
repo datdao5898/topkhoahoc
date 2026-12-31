@@ -36,6 +36,15 @@ Mỗi lần push bài mới vào `content/terms/`, GitHub Action `.github/workfl
 - Màn rộng: Reel nằm cột phải trang thuật ngữ và đi theo khi cuộn; bài chưa có Reel thì tự thu về một cột.
 - Ảnh chia sẻ (`lib/og.tsx`) dùng cùng bộ nhận diện.
 
+## SEO / GEO
+
+- Từ 2026-12-31 (theo yêu cầu anh David, dùng bộ [seo-geo-claude-skills](https://github.com/aaron-he-zhu/seo-geo-claude-skills) bản v9.9.12; repo này nay chỉ còn trỏ sang `aaron-marketing-skills`).
+- **Trang chủ đề** `/chu-de/<slug>`: khai báo và viết phần giới thiệu ở `lib/topics.ts`. Chủ đề nào được khoảng 5 bài thì thêm vào, đừng tạo trang chỉ có vài dòng. Thêm xong thì link, sitemap, llms.txt, IndexNow tự nhận.
+- **Link trong thân bài** tự gắn khi render (`lib/autolink.ts`): lần đầu nhắc đúng tên một bài khác thì thành link, tối đa 6 link mỗi bài. Từ đơn ngắn (lốp, khê, chan…) chỉ gắn khi in nghiêng/đậm hoặc trong ngoặc kép.
+- **Thuật ngữ liên quan** (`getRelatedTerms`): 4–6 bài, lấy `related`, bài khai ngược lại, rồi bài kế tiếp cùng chủ đề theo vòng tròn để bài cũ không bị bỏ rơi.
+- Tiêu đề quá 60 ký tự tự bỏ phần " | TopKhoaHoc". Bài có Reel có thêm dữ liệu `VideoObject`.
+- Sửa nội dung một bài cũ (thêm ý, thêm nguồn) thì ghi `updated: YYYY-MM-DD` trong frontmatter.
+
 ## Đăng Facebook
 
 - Không gọi Facebook Graph API trực tiếp, và không lưu token trong repo này.

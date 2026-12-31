@@ -24,5 +24,6 @@ export function organizationJsonLd() {
     logo: { "@type": "ImageObject", url: absoluteUrl(SITE.logo), width: 512, height: 512 },
     description: SITE.description,
     sameAs: [SITE.facebook],
+    publishingPrinciples: absoluteUrl("/gioi-thieu"),
   };
 }

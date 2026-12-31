@@ -59,10 +59,14 @@ Lệnh này tạo `content/terms/<slug>.md` từ mẫu `content/terms/_template.
 - `aliases`: các cách viết, biến thể người ta cũng search.
 - `origin`: nguồn gốc ngắn gọn, có mốc thời gian nếu biết chắc. Đây là chỗ duy nhất kể nguồn gốc, vì trang đã hiện sẵn mục này.
 - `examples`: 2–3 câu ví dụ tự nhiên như người Việt dùng trên mạng.
-- `related`: slug các bài **đã có** trong `content/terms` có liên quan (có thể để `[]`).
+- `related`: 3–4 slug các bài **đã có** trong `content/terms`, gần nghĩa hoặc cùng chủ đề. Trang tự hiện link hai chiều giữa các bài này.
 - `faq`: 2–4 câu hỏi người ta hay search kèm, trả lời ngắn.
 - `sources`: 2–3 nguồn **có thật** lấy từ kết quả WebSearch/WebFetch của bạn. Tuyệt đối không bịa URL.
 - Thân bài: Markdown 300–600 chữ, dùng heading `##`. Gồm: nghĩa là gì, vì sao viral, cách dùng/lưu ý. Không viết mục nguồn gốc và không kể lại `origin`; phần “vì sao viral” chỉ nêu lý do lan truyền.
+- Để Google và các trợ lý AI dễ trích dẫn:
+  - Câu đầu dưới mỗi heading trả lời thẳng heading đó, tách riêng ra vẫn hiểu được (nhắc lại tên thuật ngữ, không mở bằng “Nó…”).
+  - Nêu mốc cụ thể kèm nơi nói: ngày tháng, con số, tên người, tên báo (“Theo Tuổi Trẻ ngày 28/12/2026, …”). Chỉ ghi điều có trong `sources`, không có số thì thôi, không bịa.
+  - Nếu trong bài có nhắc thuật ngữ khác đã có bài thì viết đúng tên `term` của bài đó, trang sẽ tự gắn link. Không cần tự gắn, không nhắc gượng ép.
 - Viết tiếng Việt có dấu, rõ ràng, trung lập, không câu kéo.
 
 ## 4. Kết thúc

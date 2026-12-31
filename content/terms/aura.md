@@ -1,11 +1,12 @@
 ---
 term: "Aura"
 date: 2026-10-16
+updated: 2026-12-31
 short: "Aura (trong tiếng lóng) là “điểm khí chất”: mức độ ngầu, tự tin, cuốn hút của một người. Hành động ngầu thì “+aura”, hành động quê thì “-aura”."
 category: Gen Z
 aliases: ["aura points", "+1000 aura", "-aura", "aura farming"]
 pronunciation: "/ˈɔːrə/ (đọc như “ô-rơ”)"
-origin: "Nghĩa gốc của aura là “hào quang”, “khí chất”. Năm 2024, trào lưu “aura points” trên TikTok biến nó thành một hệ thống chấm điểm vui: mỗi hành động ngầu hay quê sẽ được cộng hoặc trừ điểm aura."
+origin: "Nghĩa gốc của aura là “hào quang”, “khí chất”. Năm 2024, trào lưu “aura points” trên TikTok biến nó thành một hệ thống chấm điểm vui: mỗi hành động ngầu hay quê sẽ được cộng hoặc trừ điểm aura. Từ điển Merriam-Webster nay có mục riêng cho nghĩa lóng này, giải thích là vẻ phong cách, tự tin, cuốn hút."
 examples:
   - "Bị gọi tên lên bảng mà vẫn bình tĩnh trả lời: +1000 aura."
   - "Vấp ngã trước mặt crush, -5000 aura."
@@ -19,6 +20,10 @@ faq:
 sources:
   - title: "Aura farming – Wikipedia"
     url: "https://en.wikipedia.org/wiki/Aura_farming"
+  - title: "Aura (slang) – Merriam-Webster"
+    url: "https://www.merriam-webster.com/slang/aura"
+  - title: "Aura farming (slang) – Merriam-Webster"
+    url: "https://www.merriam-webster.com/slang/aura-farming"
 ---
 
 ## Aura nghĩa là gì trên mạng xã hội?

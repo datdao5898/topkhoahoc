@@ -6,9 +6,11 @@ import { FollowCard } from "@/components/FollowFacebook";
 import ExampleBubbles from "@/components/ExampleBubbles";
 import Mascot from "@/components/Mascot";
 import { TermList } from "@/components/TermRow";
+import { linkMentions } from "@/lib/autolink";
 import { categoryClass } from "@/lib/categories";
 import { formatDate, normalizeText } from "@/lib/format";
-import { getAdjacentTerms, getPublishedTerms, getRelatedTerms, getTermBySlug, getTermVideoId, type Term } from "@/lib/terms";
+import { getAdjacentTerms, getPublishedTerms, getRelatedTerms, getTermBySlug, getTermVideo, type Term } from "@/lib/terms";
+import { topicOf } from "@/lib/topics";
 import { SITE, absoluteUrl, organizationJsonLd } from "@/lib/site";
 
 // Thuật ngữ hẹn giờ chưa có trong build sẽ được render khi tới ngày (ISR).
@@ -23,6 +25,15 @@ export function generateStaticParams() {
 function pageTitle(term: Term) {
   return term.seoTitle ?? `${term.term} là gì? Ý nghĩa và nguồn gốc`;
 }
+
+// Google cắt tiêu đề khoảng 60 ký tự: dài quá thì bỏ phần " | TopKhoaHoc".
+function metaTitle(term: Term) {
+  const title = pageTitle(term);
+  return `${title} | ${SITE.name}`.length > 60 ? { absolute: title } : title;
+}
+
+const videoEmbedUrl = (id: string) =>
+  `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(`https://www.facebook.com/reel/${id}`)}&show_text=false&width=300`;
 
 // Chỉ hiện vài cách gọi thật sự khác tên chính; đủ aliases vẫn nằm trong metadata và JSON-LD.
 function displayAliases(term: Term, limit = 3) {
@@ -50,7 +61,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!term) return {};
   const url = `/thuat-ngu/${term.slug}`;
   return {
-    title: pageTitle(term),
+    title: metaTitle(term),
     description: term.short,
     keywords: [term.term, `${term.term} là gì`, `${term.term} nghĩa là gì`, ...term.aliases],
     alternates: { canonical: url },
@@ -76,7 +87,9 @@ export default async function TermPage({ params }: Props) {
   const related = getRelatedTerms(term);
   const { newer, older } = getAdjacentTerms(term);
   const aliases = displayAliases(term);
-  const videoId = getTermVideoId(term.slug);
+  const video = getTermVideo(term.slug);
+  const topic = topicOf(term.category);
+  const bodyHtml = linkMentions(term.html, term, getPublishedTerms());
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -90,6 +103,7 @@ export default async function TermPage({ params }: Props) {
         "@id": `${url}#term`,
         inDefinedTermSet: {
           "@type": "DefinedTermSet",
+          "@id": absoluteUrl("/thuat-ngu"),
           name: "Từ điển thuật ngữ trending",
           url: absoluteUrl("/thuat-ngu"),
         },
@@ -118,9 +132,29 @@ export default async function TermPage({ params }: Props) {
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Trang chủ", item: absoluteUrl("/") },
           { "@type": "ListItem", position: 2, name: "Thuật ngữ", item: absoluteUrl("/thuat-ngu") },
-          { "@type": "ListItem", position: 3, name: term.term, item: url },
+          ...(topic
+            ? [{ "@type": "ListItem", position: 3, name: topic.heading, item: absoluteUrl(`/chu-de/${topic.slug}`) }]
+            : []),
+          { "@type": "ListItem", position: topic ? 4 : 3, name: term.term, item: url },
         ],
       },
+      ...(video
+        ? [
+            {
+              "@type": "VideoObject",
+              "@id": `${url}#video`,
+              name: `${term.term} là gì?`,
+              description: term.short,
+              thumbnailUrl: `${url}/opengraph-image`,
+              uploadDate: video.at,
+              embedUrl: videoEmbedUrl(video.id),
+              url: `https://www.facebook.com/reel/${video.id}`,
+              inLanguage: "vi-VN",
+              about: { "@id": `${url}#term` },
+              publisher: { "@id": absoluteUrl("/#organization") },
+            },
+          ]
+        : []),
       ...(term.faq.length
         ? [
             {
@@ -137,8 +171,8 @@ export default async function TermPage({ params }: Props) {
   };
 
   // Có video thì chừa cột phải 300px cho Reel dọc; chưa có (bài mới lên buổi sáng) thì thu về một cột.
-  const wrap = videoId ? "mx-auto max-w-5xl px-4" : "mx-auto max-w-3xl px-4";
-  const column = videoId ? "lg:mr-[356px]" : "";
+  const wrap = video ? "mx-auto max-w-5xl px-4" : "mx-auto max-w-3xl px-4";
+  const column = video ? "lg:mr-[356px]" : "";
 
   return (
     <article>
@@ -159,12 +193,26 @@ export default async function TermPage({ params }: Props) {
                 Thuật ngữ
               </Link>
               {" / "}
+              {topic && (
+                <>
+                  <Link href={`/chu-de/${topic.slug}`} className="underline-offset-4 hover:underline">
+                    {topic.category}
+                  </Link>
+                  {" / "}
+                </>
+              )}
               <span className="font-bold">{term.term}</span>
             </nav>
 
             <div className={column}>
               <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
-                <span className={`sticker ${categoryClass(term.category)}`}>{term.category}</span>
+                {topic ? (
+                  <Link href={`/chu-de/${topic.slug}`} className={`sticker hover:shadow-sticker ${categoryClass(term.category)}`}>
+                    {term.category}
+                  </Link>
+                ) : (
+                  <span className={`sticker ${categoryClass(term.category)}`}>{term.category}</span>
+                )}
                 <time dateTime={term.date}>{formatDate(term.date)}</time>
                 {term.updated && term.updated !== term.date && (
                   <span>
@@ -214,17 +262,17 @@ export default async function TermPage({ params }: Props) {
               </section>
             )}
 
-            <div className={PROSE} dangerouslySetInnerHTML={{ __html: term.html }} />
+            <div className={PROSE} dangerouslySetInnerHTML={{ __html: bodyHtml }} />
 
             {/* Điện thoại: video nằm trong mạch bài. Màn rộng: cột phải, bắt đầu từ dải vàng và đi theo khi cuộn. */}
-            {videoId && (
+            {video && (
               <section className="lg:absolute lg:bottom-0 lg:right-[max(1rem,calc(50%-31rem))] lg:top-16">
                 <div className="lg:sticky lg:top-20">
                   <h2 className={`${H2} lg:sr-only`}>Xem video giải thích</h2>
                   <div className="w-fit max-w-full border-2 border-ink bg-ink max-lg:mx-auto">
                     <iframe
                       title={`Video: ${term.term} là gì?`}
-                      src={`https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(`https://www.facebook.com/reel/${videoId}`)}&show_text=false&width=300`}
+                      src={videoEmbedUrl(video.id)}
                       loading="lazy"
                       allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
                       allowFullScreen

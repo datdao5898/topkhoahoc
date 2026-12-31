@@ -97,16 +97,24 @@ export function getTermBySlug(slug: string): Term | undefined {
   return getPublishedTerms().find((t) => t.slug === slug);
 }
 
-export function getRelatedTerms(term: Term, limit = 4): Term[] {
-  const published = getPublishedTerms().filter((t) => t.slug !== term.slug);
-  const picked = term.related
-    .map((slug) => published.find((t) => t.slug === slug))
-    .filter((t): t is Term => Boolean(t));
-  for (const t of published) {
-    if (picked.length >= limit) break;
-    if (!picked.includes(t) && t.category === term.category) picked.push(t);
+/**
+ * Bài liên quan: bài tự khai trong `related`, rồi bài khai ngược lại bài này, rồi các bài kế tiếp cùng chủ đề.
+ * "Kế tiếp" đi vòng tròn (hết danh sách thì quay lại đầu) nên bài cũ nào cũng có bài khác dẫn tới.
+ */
+export function getRelatedTerms(term: Term, limit = 6): Term[] {
+  const all = getPublishedTerms();
+  const i = all.findIndex((t) => t.slug === term.slug);
+  const next = [...all.slice(i + 1), ...all.slice(0, Math.max(i, 0))];
+  const picked = new Set<Term>();
+  for (const slug of term.related) {
+    const t = next.find((n) => n.slug === slug);
+    if (t) picked.add(t);
   }
-  return picked.slice(0, limit);
+  // Chừa ít nhất 2 chỗ cho bài cùng chủ đề.
+  for (const t of next) if (picked.size < limit - 2 && t.related.includes(term.slug)) picked.add(t);
+  for (const t of next) if (picked.size < limit && t.category === term.category) picked.add(t);
+  for (const t of next) if (picked.size < 4) picked.add(t);
+  return [...picked].slice(0, limit);
 }
 
 /** Thuật ngữ của ngày gần nhất (bỏ qua bài bổ sung). */
@@ -115,13 +123,13 @@ export function getTermOfTheDay(): Term | undefined {
   return published.find((t) => !t.bonus) ?? published[0];
 }
 
-/** Id Reel Facebook của thuật ngữ, chỉ khi Reel đã tới giờ đăng (Reel hẹn giờ chưa nhúng được). */
-export function getTermVideoId(slug: string): string | undefined {
+/** Reel Facebook của thuật ngữ, chỉ khi Reel đã tới giờ đăng (Reel hẹn giờ chưa nhúng được). */
+export function getTermVideo(slug: string): { id: string; at: string } | undefined {
   const videos: Record<string, { id: string; at: string }> = JSON.parse(
     fs.readFileSync(path.join(process.cwd(), "content", "videos.json"), "utf8"),
   );
   const video = videos[slug];
-  return video && new Date(video.at).getTime() <= Date.now() ? video.id : undefined;
+  return video && new Date(video.at).getTime() <= Date.now() ? video : undefined;
 }
 
 export function getAdjacentTerms(term: Term) {

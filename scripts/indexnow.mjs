@@ -8,6 +8,7 @@ import path from "node:path";
 
 const SITE_URL = (process.env.SITE_URL ?? "https://topkhoahoc.online").replace(/\/$/, "");
 const KEY = fs.readFileSync(path.join(process.cwd(), "lib", "site.ts"), "utf8").match(/indexNowKey:\s*"([0-9a-f]+)"/)[1];
+const TOPIC_SLUGS = [...fs.readFileSync(path.join(process.cwd(), "lib", "topics.ts"), "utf8").matchAll(/^\s+slug: "([^"]+)"/gm)].map((m) => m[1]);
 const args = process.argv.slice(2);
 const all = args.includes("--all");
 const only = args.filter((arg) => !arg.startsWith("--"));
@@ -50,6 +51,7 @@ if (only.length) {
 const urls = [
   `${SITE_URL}/`,
   `${SITE_URL}/thuat-ngu`,
+  ...TOPIC_SLUGS.map((s) => `${SITE_URL}/chu-de/${s}`),
   `${SITE_URL}/llms.txt`,
   ...slugs.map((s) => `${SITE_URL}/thuat-ngu/${s}`),
 ];

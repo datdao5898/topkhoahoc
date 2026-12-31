@@ -8,7 +8,7 @@ origin: "Thuật ngữ do nhà nghiên cứu AI Andrej Karpathy đặt ra vào t
 examples:
   - "Cuối tuần mình vibe coding được cái app quản lý chi tiêu, không biết code vẫn làm được."
   - "Vibe coding làm demo thì nhanh, nhưng đưa lên chạy thật thì vẫn cần người review."
-related: []
+related: [ai-slop, slopaganda, lock-in]
 faq:
   - q: "Không biết lập trình có vibe coding được không?"
     a: "Có thể làm các sản phẩm đơn giản. Tuy vậy, để sửa lỗi, bảo mật và vận hành lâu dài thì hiểu biết về lập trình vẫn rất quan trọng."
@@ -17,6 +17,8 @@ faq:
 sources:
   - title: "Vibe coding – Wikipedia"
     url: "https://en.wikipedia.org/wiki/Vibe_coding"
+  - title: "‘Vibe coding’ named word of the year by Collins Dictionary – CTV News"
+    url: "https://www.ctvnews.ca/lifestyle/article/vibe-coding-named-word-of-the-year-by-collins-dictionary/"
 ---
 
 ## Vibe coding nghĩa là gì?

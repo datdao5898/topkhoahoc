@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import TermSearch from "@/components/TermSearch";
 import { getPublishedTerms } from "@/lib/terms";
+import { TOPICS } from "@/lib/topics";
 import { absoluteUrl } from "@/lib/site";
 
 export const revalidate = 3600;
@@ -47,6 +49,17 @@ export default function TermsIndexPage() {
         <div className="mx-auto max-w-5xl px-4 py-8 md:py-10">
           <h1 className="text-3xl font-extrabold leading-tight md:text-5xl md:leading-tight">Từ điển thuật ngữ trending</h1>
           <p className="mt-2 text-lg">{terms.length} thuật ngữ đã giải nghĩa. Mỗi ngày thêm một từ mới.</p>
+          <p className="mt-3">
+            Xem theo chủ đề:{" "}
+            {TOPICS.map((t, i) => (
+              <span key={t.slug}>
+                {i > 0 && ", "}
+                <Link href={`/chu-de/${t.slug}`} className="font-bold underline underline-offset-4">
+                  {t.heading}
+                </Link>
+              </span>
+            ))}
+          </p>
         </div>
       </div>
       <div className="mx-auto max-w-5xl px-4 py-8">

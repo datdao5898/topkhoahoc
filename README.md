@@ -46,7 +46,8 @@ Task Scheduler của Windows chạy task **"TopKhoaHoc - Thuat ngu hang ngay"** 
 
 **SEO (Google):**
 - Tiêu đề dạng “X là gì? Ý nghĩa và nguồn gốc” (thuật ngữ quá dài thì đặt `seoTitle` riêng), canonical, Open Graph và ảnh preview tự sinh cho từng thuật ngữ
-- JSON-LD: DefinedTerm, Article (kèm `citation` lấy từ `sources`), FAQPage, BreadcrumbList, Organization, DefinedTermSet
+- JSON-LD: DefinedTerm, Article (kèm `citation` lấy từ `sources`), VideoObject (bài có Reel), FAQPage, BreadcrumbList, Organization, DefinedTermSet, CollectionPage
+- Trang chủ đề `/chu-de/<slug>` (`lib/topics.ts`), link tự gắn giữa các bài (`lib/autolink.ts`)
 - `/sitemap.xml`, `/robots.txt`, trang `/gioi-thieu` (quy trình biên tập, tăng độ tin cậy E-E-A-T)
 
 **GEO (ChatGPT, Perplexity, Gemini, Google AI Overviews):**

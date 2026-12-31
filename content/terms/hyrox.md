@@ -10,7 +10,7 @@ examples:
   - "Chạy bộ chán rồi, cuối tuần này team mình chuyển qua tập HYROX cho có động lực."
   - "Ai đi HYROX Hà Nội tháng 3 thì kiếm đồng đội chạy relay với mình nha."
   - "Tập HYROX xong mới hiểu cảm giác đẩy cái sled 25 mét mà như đẩy cả tuổi thanh xuân."
-related: []
+related: [looksmaxxing, lock-in]
 faq:
   - q: "HYROX gồm những bài gì?"
     a: "Mỗi vòng chạy 1 km rồi làm một trạm, theo thứ tự: SkiErg 1.000 m, đẩy xe trượt (sled push) 50 m, kéo xe trượt (sled pull) 50 m, burpee bật xa 80 m, chèo thuyền 1.000 m, xách tạ đi bộ (farmers carry) 200 m, lunge vác bao cát 100 m và 100 lần ném bóng tường (wall ball)."
