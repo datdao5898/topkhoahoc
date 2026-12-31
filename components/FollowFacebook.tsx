@@ -16,7 +16,7 @@ export function FollowButton() {
     <a
       {...linkProps}
       aria-label="Theo dõi fanpage Facebook"
-      className="inline-flex items-center gap-1.5 rounded-full bg-[#1877F2] px-3 py-1.5 text-white hover:bg-[#166fe0] transition"
+      className="btn px-3 py-1.5"
     >
       <FacebookIcon className="h-4 w-4" />
       <span className="max-sm:hidden">Theo dõi</span>
@@ -27,20 +27,22 @@ export function FollowButton() {
 /** Khung kêu gọi theo dõi, đặt cuối bài và trang chủ. */
 export function FollowCard({ title = "Không muốn bỏ lỡ từ mới?" }: { title?: string }) {
   return (
-    <aside className="flex flex-col sm:flex-row sm:items-center gap-4 rounded-2xl border border-stone-200 bg-white p-5 md:p-6">
-      <div className="flex-1">
-        <p className="text-lg font-bold">{title}</p>
-        <p className="text-stone-600">
-          Theo dõi fanpage để mỗi ngày nhận một từ lóng mới ngay trên bảng tin, khỏi “quê” khi lướt mạng.
-        </p>
+    <aside className="@container border-2 border-ink bg-sticker-blue">
+      <div className="flex flex-col items-start gap-4 p-5 @xl:flex-row @xl:items-center @xl:gap-8">
+        <div className="flex-1">
+          <p className="text-xl font-extrabold">{title}</p>
+          <p className="mt-1">
+            Theo dõi fanpage để mỗi ngày nhận một từ lóng mới ngay trên bảng tin, khỏi “quê” khi lướt mạng.
+          </p>
+        </div>
+        <a
+          {...linkProps}
+          className="btn shrink-0"
+        >
+          <FacebookIcon />
+          Theo dõi fanpage
+        </a>
       </div>
-      <a
-        {...linkProps}
-        className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#1877F2] px-5 py-3 font-bold text-white hover:bg-[#166fe0] transition"
-      >
-        <FacebookIcon />
-        Theo dõi fanpage
-      </a>
     </aside>
   );
 }

@@ -28,6 +28,14 @@ Mỗi lần push bài mới vào `content/terms/`, GitHub Action `.github/workfl
 - Câu cố định (từ 2026-12-13, từ 2026-12-27 đứng ngay sau hook 3 giây): cảnh 2 đọc câu **"Mỗi ngày một thuật ngữ trending, từ hôm nay: [tên thuật ngữ]"** kèm cảnh hook gây chú ý mạnh: tên thuật ngữ chữ thật to, người que biểu cảm phóng đại (`hook.actor`), vật lạ bay vào đập trúng ở giây 0,5 (`hook.pop`) làm nhân vật rung lên, câu chọc tò mò `label`; rồi dựng như bình thường. `video/stickman.py` tự sửa câu nếu sai mẫu (`HOOK_SAY`); cách chọn hình ở `scripts/daily-video-prompt.md`.
 - Sửa bố cục / chuyển động / hook / outro: `video/stickman.mjs` (thêm kiểu `enter`/`move` thì khai báo cả `ENTERS`/`MOVES` ở `video/stickman.py` và trong prompt). Sửa cách viết kịch bản: `scripts/daily-video-prompt.md`. Không sửa file trong thư mục skill. Kiểu cũ: `video/vox.py` (Vox), `video/stick.py` (người que cũ), `video/photo.py` (ảnh), `video/make.py` (điện thoại/chat/timeline; `make.voice` vẫn là phần tạo giọng dùng chung).
 
+## Giao diện web
+
+- Từ 2026-12-31 (theo yêu cầu anh David, dùng skill [unslop-ui](https://github.com/JCarterJohnson/vibecoded-design-tells)): giao diện bám bộ nhận diện của kênh, lấy từ `brand/youtube/banner.png`: nền vàng `sun`, viền mực `ink`, cam `flame`, nhãn dán hồng / xanh / lá, linh vật bong bóng chat (`components/Mascot.tsx`).
+- Màu và bo góc khai báo ở `app/globals.css`; bảng màu và bo góc mặc định của Tailwind đã **tắt**, class như `bg-stone-50` hay `rounded-2xl` sẽ không có tác dụng.
+- Danh sách từ là dòng mục từ kẻ ngang (`TermList`), không dùng lưới thẻ. Bóng cứng chỉ cho thứ "dán" lên nền. Không gradient màu, không emoji làm icon, không hiệu ứng trôi/phóng to.
+- Màn rộng: Reel nằm cột phải trang thuật ngữ và đi theo khi cuộn; bài chưa có Reel thì tự thu về một cột.
+- Ảnh chia sẻ (`lib/og.tsx`) dùng cùng bộ nhận diện.
+
 ## Đăng Facebook
 
 - Không gọi Facebook Graph API trực tiếp, và không lưu token trong repo này.

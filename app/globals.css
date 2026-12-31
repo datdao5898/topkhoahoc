@@ -1,22 +1,40 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
+/*
+ * Bộ nhận diện lấy từ banner kênh YouTube (brand/youtube/banner.png): nền vàng, viền mực đen,
+ * nhãn dán hồng/xanh/lá, linh vật bong bóng chat cam. Màu dưới đây đo từ chính file đó.
+ * Bảng màu và bo góc mặc định của Tailwind bị tắt (initial) để không ai vô tình dùng lại
+ * xám, tím hay bo góc to: chỉ có đúng các giá trị khai báo ở đây.
+ */
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-ink: #141414;
+  --color-sun: #ffd21f;
+  --color-ray: #ffe14d;
+  --color-flame: #f2580c;
+  --color-sticker-pink: #ff8fb1;
+  --color-sticker-blue: #9be7ff;
+  --color-sticker-green: #c6ff7a;
+
+  /* Hai cỡ bo góc theo vai trò: nút + ô nhập, và bong bóng chat. Dải màu, danh sách thì vuông. */
+  --radius-*: initial;
+  --radius-control: 6px;
+  --radius-bubble: 16px;
+
+  /* Bóng cứng chỉ dành cho thứ "dán" lên nền: bong bóng định nghĩa, khung kết quả, nhãn dán. */
+  --shadow-hard: 5px 5px 0 #141414;
+  --shadow-sticker: 2px 3px 0 #141414;
+}
+
 /* inline: để var(--font-be-vietnam) được đọc tại chỗ dùng, không phải ở :root. */
 @theme inline {
   --font-sans: var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
 }
 
-@theme {
-  --color-brand-50: #fff7ed;
-  --color-brand-100: #ffedd5;
-  --color-brand-500: #f97316;
-  --color-brand-600: #ea580c;
-  --color-brand-700: #c2410c;
-  --color-ink: #1c1917;
-}
-
 body {
-  background: #fafaf9;
+  background: var(--color-white);
   color: var(--color-ink);
 }
 
@@ -25,4 +43,96 @@ h1,
 h2,
 h3 {
   text-wrap: balance;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-flame);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--color-sun);
+  color: var(--color-ink);
+}
+
+@layer components {
+  /* Tia nắng của banner. Tâm tia đặt ở linh vật, đổi bằng --sun-at. */
+  .sunburst {
+    background: repeating-conic-gradient(
+      from 3deg at var(--sun-at, 50% 50%),
+      var(--color-ray) 0 7.4deg,
+      var(--color-sun) 7.5deg 14.9deg,
+      var(--color-ray) 15deg
+    );
+  }
+
+  /* Nhãn dán: dạng viên thuốc là hình có sẵn trên banner, chỉ dùng cho chủ đề và từ. */
+  .sticker {
+    display: inline-block;
+    border: 2px solid var(--color-ink);
+    border-radius: 999px; /* unslop-ignore: hình nhãn dán của banner */
+    padding: 0.15rem 0.7rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.35;
+    white-space: nowrap;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 2px solid var(--color-ink);
+    border-radius: var(--radius-control);
+    background: var(--color-ink);
+    padding: 0.625rem 1.125rem;
+    font-weight: 700;
+    color: var(--color-white);
+  }
+  .btn:hover {
+    background: var(--color-white);
+    color: var(--color-ink);
+  }
+  .btn-outline {
+    background: var(--color-white);
+    color: var(--color-ink);
+  }
+  .btn-outline:hover {
+    background: var(--color-sun);
+  }
+
+  /* Link trong chữ: gạch chân cam, rê vào thì tô vàng như bút dạ quang. */
+  .link {
+    text-decoration: underline;
+    text-decoration-color: var(--color-flame);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+  .link:hover {
+    background: var(--color-sun);
+  }
+}
+
+/* Ngoài layer để thắng biến mặc định của plugin typography. */
+.prose {
+  --tw-prose-body: var(--color-ink);
+  --tw-prose-headings: var(--color-ink);
+  --tw-prose-bold: var(--color-ink);
+  --tw-prose-links: var(--color-ink);
+  --tw-prose-quotes: var(--color-ink);
+  --tw-prose-quote-borders: var(--color-ink);
+  --tw-prose-bullets: var(--color-flame);
+  --tw-prose-counters: var(--color-ink);
+}
+.prose h2 {
+  font-weight: 800;
+}
+.prose a {
+  text-decoration-color: var(--color-flame);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.prose a:hover {
+  background: var(--color-sun);
 }

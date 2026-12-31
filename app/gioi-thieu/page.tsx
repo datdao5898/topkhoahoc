@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Mascot from "@/components/Mascot";
 import { SITE, absoluteUrl, organizationJsonLd } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -18,10 +19,15 @@ export default function AboutPage() {
   };
 
   return (
-    <article className="max-w-3xl mx-auto px-4 py-10">
+    <article>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <h1 className="text-3xl md:text-4xl font-extrabold">Giới thiệu {SITE.name}</h1>
-      <div className="prose prose-stone prose-lg mt-6 max-w-none prose-a:text-brand-600">
+      <div className="border-b-2 border-ink bg-sun">
+        <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-4 py-8">
+          <h1 className="text-3xl font-extrabold leading-tight md:text-5xl md:leading-tight">Giới thiệu {SITE.name}</h1>
+          <Mascot className="w-20 shrink-0 md:w-32" />
+        </div>
+      </div>
+      <div className="prose prose-lg mx-auto max-w-3xl px-4 py-10">
         <p>
           <strong>{SITE.name}</strong> là từ điển tiếng lóng và thuật ngữ trending trên mạng xã hội tiếng Việt. Mỗi ngày
           chúng tôi chọn một từ đang được nhắc nhiều trên Facebook, TikTok, Threads… và giải thích ngắn gọn: nó nghĩa là gì,
@@ -44,7 +50,7 @@ export default function AboutPage() {
           trước lần cập nhật tiếp theo.
         </p>
         <p>
-          <Link href="/thuat-ngu">Xem tất cả thuật ngữ →</Link>
+          <Link href="/thuat-ngu">Xem tất cả thuật ngữ</Link>
         </p>
       </div>
     </article>
