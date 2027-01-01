@@ -37,7 +37,7 @@ if (posted[board.slug]) {
 
 const hashtag = (text) => text.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D")
   .split(/[^a-z0-9]+/i).map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join("");
-const date = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
+const date = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(schedule ? new Date(schedule) : new Date());
 const link = `${siteUrl}/thuat-ngu/${board.slug}?utm_source=facebook&utm_medium=reel&utm_campaign=${date}`;
 const tags = ["#TopKhoaHoc", "#ThuatNguTrending", "#MoiNgayMotThuatNgu", `#${hashtag(board.term)}`]
   .filter((tag, i, all) => all.indexOf(tag) === i);

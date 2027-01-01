@@ -155,7 +155,7 @@ async function drawBackdrop(name) {
   let body = '';
   if (name === 'xanh') body = [[760, 420, 110], [1180, 860, 60], [1520, 1200, 150]].map(([a, b, h]) => `<path d='M-60 ${a} L1140 ${b} V${b + h} L-60 ${a + h} Z' fill='${line}'/>`).join('')
     + `<path d='M40 700 L260 640 M820 560 L1040 500 M30 1330 L200 1284 M860 1240 L1050 1190 M60 1000 L170 970 M900 860 L1040 822' stroke='#ffffff' stroke-width='12' stroke-linecap='round'/>`;
-  else if (name === 'toi') body = `<path d='M540 -100 L-80 1560 H1160 Z' fill='${line}'/>` + (style === 'B3' ? `<ellipse cx='540' cy='1400' rx='560' ry='130' fill='#343a41'/>`
+  else if (name === 'toi') body = `<path d='${style === 'B3' ? 'M540 -100 L-20 1400 H1100 Z' : 'M540 -100 L-80 1560 H1160 Z'}' fill='${line}'/>` + (style === 'B3' ? `<ellipse cx='540' cy='1400' rx='560' ry='130' fill='#343a41'/>`
     : `<ellipse cx='540' cy='1330' rx='620' ry='230' fill='#e8d9b5'/><ellipse cx='540' cy='1130' rx='500' ry='400' fill='#e8d9b5'/>`);
   else for (let i = 0; i < 16; i++) {
     const p = a => `${Math.round(540 + 1900 * Math.cos(a))} ${Math.round(1000 + 1900 * Math.sin(a))}`, a = 2 * Math.PI * i / 16;
